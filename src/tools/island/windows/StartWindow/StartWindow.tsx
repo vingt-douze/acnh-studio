@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { applyGuideChoice, basicIsland, completeGuide, GUIDE_SLOTS } from '@/tools/island/terrain/coastGuide'
 import { COAST_SLOTS } from '@/tools/island/terrain/coastCatalog'
 import { ACRE_SIZE, type Grid } from '@/tools/island/terrain/grid'
 import { BubbleDrops } from '@/shared/BubbleDrops/BubbleDrops'
 import { useCloseAfterAnimations } from '@/tools/island/ui/useCloseAfterAnimations'
 import { IslandThumbnail } from '@/tools/island/windows/IslandThumbnail'
+import { OPEN_SLOTS, startIsland } from './startIslands'
 import './StartWindow.css'
 
 export type StartChoice = 'basic' | 'guide'
@@ -23,18 +23,8 @@ type Column = StartChoice | 'import'
 
 const COLUMNS: Column[] = ['basic', 'guide', 'import']
 
-// The guide picture: the west and south acres already have a game piece, the others still wait, one under the pointer
-// in the middle of the east side.
-const OPEN_SLOTS = GUIDE_SLOTS.filter((slot) => COAST_SLOTS[slot][0] !== 0 && COAST_SLOTS[slot][1] !== 5)
-
-function guidePicture(): Grid {
-  const grid = basicIsland()
-  completeGuide(grid, () => 0)
-  applyGuideChoice(grid, { pieces: {}, resets: OPEN_SLOTS })
-  return grid
-}
-
-const PREVIEWS = { basic: basicIsland(), guide: guidePicture() }
+// Read at the first opening: most visits to Island Studio never show this window.
+let previews: { basic: Grid; guide: Grid } | undefined
 
 // Opens on each new island and comes back until a choice is made, even after a reload. A game bubble with its
 // droplets and 3 columns, each one a single button with the hover of the rows of "Vos îles".
@@ -60,13 +50,14 @@ export function StartWindow({ open, free, busy = false, onStart, onImport, onCan
     else onStart(column)
   }
 
-  const art = (grid: Grid, width: number) => <IslandThumbnail grid={grid} width={width} />
+  if (open) previews ??= { basic: startIsland('basic'), guide: startIsland('guide') }
+  const art = (grid: Grid | undefined, width: number) => grid && <IslandThumbnail grid={grid} width={width} />
 
   const pictures: Record<Column, ReactNode> = {
-    basic: art(PREVIEWS.basic, 168),
+    basic: art(previews?.basic, 168),
     guide: (
       <div className="start-guide-art">
-        {art(PREVIEWS.guide, 168)}
+        {art(previews?.guide, 168)}
         <svg viewBox={`0 0 ${7 * ACRE_SIZE} ${6 * ACRE_SIZE}`} aria-hidden="true">
           {OPEN_SLOTS.map((slot) => {
             const [x, y] = COAST_SLOTS[slot]
@@ -88,7 +79,7 @@ export function StartWindow({ open, free, busy = false, onStart, onImport, onCan
     import: (
       <div className="start-photos" aria-hidden="true">
         <span className="start-photo" />
-        <span className="start-photo">{art(PREVIEWS.basic, 112)}</span>
+        <span className="start-photo">{art(previews?.basic, 112)}</span>
         <svg className="start-photo-badge" viewBox="0 0 24 24">
           <path d="M12 16V5m-4.5 4.5L12 5l4.5 4.5M5 19h14" />
         </svg>

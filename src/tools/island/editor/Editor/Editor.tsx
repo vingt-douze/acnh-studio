@@ -15,6 +15,7 @@ import { pieceRefusalMessage } from '@/tools/island/editor/refusalMessages'
 import { Settings } from '@/tools/island/windows/Settings/Settings'
 import { type StartChoice, StartWindow } from '@/tools/island/windows/StartWindow/StartWindow'
 import { IslandNameWindow, type NameRequest } from '@/tools/island/windows/StartWindow/IslandNameWindow'
+import { startIsland } from '@/tools/island/windows/StartWindow/startIslands'
 import { IslandNameBubble } from '@/tools/island/editor/IslandNameBubble/IslandNameBubble'
 import { IslandPicker } from '@/tools/island/windows/IslandPicker/IslandPicker'
 import { type MinimapHandle, Minimap } from '@/tools/island/canvas/Minimap/Minimap'
@@ -27,7 +28,7 @@ import type { OpenedIsland } from '@/tools/island/storage/openIsland'
 import { embedSave } from '@/tools/island/storage/pngSave'
 import { squareBrush, type ActiveTool, type Category } from '@/tools/island/terrain/brush'
 import { BUILDING_SHORTCUTS, PLAYER_HOUSE_TILE, mirrorOf, stepHouseSize } from '@/tools/island/terrain/buildings'
-import { applyGuideChoice, basicIsland, completeGuide, type GuideChoice } from '@/tools/island/terrain/coastGuide'
+import { applyGuideChoice, completeGuide, type GuideChoice } from '@/tools/island/terrain/coastGuide'
 import type { PieceRefusal } from '@/tools/island/terrain/coastPieces'
 import { stepVariant } from '@/tools/island/terrain/coastPieces'
 import { templateFamily } from '@/tools/island/terrain/coastTemplates'
@@ -229,7 +230,7 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
 
   // The start of a new island, outside the history: ⌘Z never brings back the empty sea.
   function start(choice: StartChoice, chosen: string) {
-    const loaded = basicIsland()
+    const loaded = startIsland('basic')
     if (choice === 'guide') loaded.coastGuide = {}
     restore(grid, snapshot(loaded))
     if (choice !== 'guide') changeFree(true)

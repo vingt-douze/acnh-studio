@@ -1,0 +1,21 @@
+/* The minimap pill sits above the view pill, both against the right edge. The gap between them leaves the map clickable. */
+.view-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.view-dock > .pill {
+  position: relative;
+  right: auto;
+  pointer-events: auto;
+}
+
+.minimap-pill {
+  border-radius: 26px;
+}

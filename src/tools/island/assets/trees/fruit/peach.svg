@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180" width="150" height="180">
+  <defs>
+    <g id="crown">
+      <circle cx="44" cy="92" r="32"/>
+      <circle cx="106" cy="92" r="32"/>
+      <circle cx="75" cy="56" r="42"/>
+      <ellipse cx="75" cy="104" rx="50" ry="24"/>
+    </g>
+    <path id="trunk" d="M64 120H86L90 168H60z"/>
+    <g id="fruit">
+      <path d="M2 -16C6 -22 12 -21 14 -18C10 -15 6 -15 2 -16z" fill="#72c56a"/>
+      <circle cx="3" cy="1" r="13" fill="#f2ac78"/>
+      <circle cx="-3" r="12.5" fill="#f9d6a2"/>
+      <ellipse cx="-7" cy="-5" rx="3.5" ry="3" fill="#fdeed6"/>
+    </g>
+  </defs>
+  <ellipse cx="75" cy="168" rx="40" ry="9" fill="#000" opacity="0.2"/>
+  <use href="#trunk" fill="#d49648"/>
+  <path d="M78 120H86L90 168H80z" fill="#9f6a30"/>
+  <use href="#crown" fill="#2f6336"/>
+  <g fill="#519d55">
+    <circle cx="44" cy="86" r="25"/>
+    <circle cx="103" cy="84" r="24"/>
+    <circle cx="72" cy="50" r="34"/>
+  </g>
+  <ellipse cx="60" cy="36" rx="13" ry="7" fill="#72c56a"/>
+  <use href="#fruit" x="75" y="52"/>
+  <use href="#fruit" x="44" y="94"/>
+  <use href="#fruit" x="106" y="94"/>
+</svg>

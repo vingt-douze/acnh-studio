@@ -1,0 +1,10 @@
+/* Lines up with the menu's left edge. */
+.editor-controls {
+  right: auto;
+  bottom: 16px;
+  left: 20px;
+}
+
+.editor-controls > button:first-of-type > .tip {
+  left: 0;
+}

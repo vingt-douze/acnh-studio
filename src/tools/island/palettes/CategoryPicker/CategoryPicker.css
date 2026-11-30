@@ -1,0 +1,108 @@
+/* Above the app title, so the tips of the tabs show over it. */
+.category-tabs {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  padding-top: 16px;
+}
+
+.category-label {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  padding: 2px 10px 3px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--cream);
+  background: var(--brand);
+  border-radius: 14px 16px 11px 13px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.category-tab {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  color: var(--category-color);
+  border-radius: 50%;
+}
+
+/* All icons sit above all circles only while .category-tab makes no stacking context:
+   no transform, opacity or filter on the button itself. */
+.category-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--category-bg);
+  border-radius: 50%;
+  transition: scale 150ms;
+}
+
+.category-tab:active:not(:disabled) {
+  transform: none;
+}
+
+.category-tab:active:not(:disabled)::before,
+.category-tab:active:not(:disabled) .category-icon {
+  scale: 0.94;
+}
+
+.category-tab + .category-tab {
+  margin-left: -14px;
+}
+
+.category-tab:disabled {
+  opacity: 1;
+}
+
+.category-tab:hover:not(:disabled),
+.category-tab[aria-selected='true'] {
+  color: var(--brand);
+}
+
+.category-icon {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  background: currentColor;
+  mask: var(--category-icon) center / contain no-repeat;
+  transition:
+    transform 150ms,
+    scale 150ms;
+}
+
+.category-tab[aria-selected='true'] .category-icon {
+  transform: translateY(-2px);
+}
+
+.category-tab:hover > .tip,
+.category-tab:focus-visible > .tip {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition-delay: 400ms;
+}
+
+.category-tab .tip {
+  z-index: 3;
+}
+
+.category-tab:first-child .tip {
+  left: 0;
+  transform: scale(0.85);
+  transform-origin: 26px 100%;
+}
+
+.category-tab:first-child:is(:hover, :focus-visible) > .tip {
+  transform: none;
+}
+
+.category-tab:first-child .tip::after {
+  left: 26px;
+}

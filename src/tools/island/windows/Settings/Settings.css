@@ -1,0 +1,215 @@
+.settings-dialog {
+  width: min(740px, calc(100% - 32px));
+}
+
+.settings-dialog .editor-dialog-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 28px 16px;
+  overflow: hidden;
+}
+
+.settings-content {
+  min-height: 0;
+  padding: 4px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-deep) transparent;
+}
+
+.settings-content:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.settings-dialog .editor-dialog-done {
+  flex-shrink: 0;
+  margin-top: 10px;
+}
+
+.settings-island {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 2px solid var(--cream-deep);
+}
+
+.settings-description {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.settings-storage {
+  margin: 10px 0 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.settings-actions .settings-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.settings-action svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-import-replaces {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.settings-export-json {
+  margin-top: 4px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.settings-export-json:hover {
+  text-decoration-thickness: 2px;
+}
+
+.settings-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px 0;
+  border-top: 1px dashed var(--cream-deep);
+}
+
+.settings-reference button {
+  flex-shrink: 0;
+}
+
+.settings-action:hover,
+.settings-reference button:hover,
+.settings-row select:hover:not(:disabled) {
+  background-color: var(--cream-deep);
+}
+
+.settings-row select {
+  transition: background-color 150ms;
+}
+
+@media (max-width: 520px) {
+  .settings-dialog .editor-dialog-card {
+    padding: 28px 12px 16px;
+  }
+
+  .settings-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings-row {
+  display: flex;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 44px;
+  padding-block: 4px;
+}
+
+.settings-row + .settings-row {
+  border-top: 2px dashed var(--cream-dark);
+}
+
+.settings-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-row input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* A pill like the Settings buttons, with its own chevron: the native arrow ignores the padding. The chevron is --brown. */
+.settings-row select {
+  padding: 10px 42px 10px 22px;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  appearance: none;
+  background: var(--cream-dark)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5' fill='none' stroke='%237b6b54' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 18px center / 12px 8px no-repeat;
+  border: 0;
+  border-radius: 999px;
+}
+
+.settings-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* The pill buttons of the start window. */
+.settings-action,
+.settings-reference button,
+.settings-reset > button,
+.settings-reset-actions button {
+  padding: 10px 26px;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  background: var(--cream-dark);
+  border: 0;
+  border-radius: 999px;
+}
+
+.settings-reset-actions button:hover,
+.settings-reset > button:hover {
+  background: var(--cream-deep);
+}
+
+.settings-reset small {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.settings-reset .settings-danger,
+.settings-reset-error {
+  color: var(--danger);
+}

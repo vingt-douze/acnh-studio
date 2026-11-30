@@ -1,0 +1,86 @@
+.guide-bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 7px 7px 18px;
+  color: var(--brown);
+  background: var(--bubble);
+  border-radius: 18px;
+  box-shadow: var(--bubble-shadow);
+  transform: translateX(-50%);
+}
+
+.guide-bar.done {
+  padding-left: 9px;
+}
+
+.guide-bar-check {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  box-sizing: border-box;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.guide-bar-text {
+  display: grid;
+  margin-right: 8px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.guide-bar-text span {
+  font-weight: 600;
+  color: var(--brown-soft);
+}
+
+.guide-bar.done .guide-bar-text strong {
+  color: var(--accent);
+}
+
+.guide-bar-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px 9px 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--brown);
+  background: var(--cream-dark);
+  border-radius: 12px;
+}
+
+.guide-bar-button:hover {
+  background: var(--cream-deep);
+}
+
+.guide-bar-button .pill-icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+}
+
+.guide-bar-button circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.guide-bar .guide-finish {
+  padding: 9px 24px;
+  color: var(--cream);
+  background: var(--accent);
+}
+
+.guide-bar .guide-finish:hover {
+  background: color-mix(in srgb, var(--accent), black 15%);
+}

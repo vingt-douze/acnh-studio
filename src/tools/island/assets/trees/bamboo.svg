@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180" width="150" height="180">
+  <defs>
+    <path id="spray" fill="#4c7b21" d="M0 0C-12-3-22 5-25 15C-17 14-10 10-7 6C-12 13-12 19-11 24C-4 21 0 15 1 8C3 16 7 19 14 22C15 16 12 10 8 6C13 10 19 13 24 14C20 4 10-3 0 0Z"/>
+  </defs>
+  <ellipse cx="75" cy="168" rx="31" ry="8" fill="#000" opacity="0.2"/>
+  <g transform="rotate(-4 58 166)">
+    <rect x="53" y="58" width="10" height="108" rx="2" fill="#6ca53b"/>
+    <path d="M59 58H63V164Q63 166 59 166Z" fill="#4c7b21"/>
+  </g>
+  <g transform="rotate(5 94 164)">
+    <rect x="89" y="56" width="10" height="108" rx="2" fill="#6ca53b"/>
+    <path d="M95 56H99V162Q99 164 95 164Z" fill="#4c7b21"/>
+  </g>
+  <rect x="66" y="36" width="12" height="132" rx="2" fill="#6ca53b"/>
+  <path d="M73 36H78V166Q78 168 73 168Z" fill="#4c7b21"/>
+  <use href="#spray" transform="translate(53 93) rotate(12) scale(.74)"/>
+  <use href="#spray" transform="translate(101 86) rotate(-12) scale(.78)"/>
+  <use href="#spray" transform="translate(72 105) rotate(-6) scale(.83)"/>
+  <g transform="translate(18) scale(.76 1)">
+    <path fill="#4c7b21" d="M16 64C18 40 33 24 52 17C68 10 87 11 101 17C122 23 133 40 136 62Q130 62 125 57Q127 67 119 77Q112 75 108 69Q106 81 96 87Q89 85 86 79Q82 88 73 92Q65 89 62 80Q55 88 49 87Q41 81 41 73Q35 80 29 77Q23 69 25 60Q20 64 16 64Z"/>
+    <path fill="#6ca53b" d="M21 52C26 35 40 23 55 17C68 11 87 12 101 17C115 22 127 33 131 49Q120 47 114 41Q117 52 108 62Q100 58 97 51Q96 64 86 71Q78 66 76 57Q72 69 62 73Q55 66 54 57Q47 66 38 65Q35 58 39 49Q30 55 21 52Z"/>
+    <path fill="#9bc959" d="M37 35C46 22 62 13 77 14C91 13 104 19 112 28Q102 27 94 23Q98 33 90 40Q81 35 78 27Q73 39 64 42Q58 37 61 29Q50 38 37 35Z"/>
+  </g>
+</svg>

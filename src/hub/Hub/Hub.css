@@ -1,0 +1,280 @@
+.hub-window {
+  animation: bubble-in 380ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-window {
+    animation: none;
+  }
+}
+
+/* The hub at the root: the game's breathing message bubble with its droplets, then the app icons of the game's phone,
+   over the scrolling pattern of the game's menus: rounded cones in staggered rows, without the game's domes. */
+.hub {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* The extra bottom padding puts the bubble at the optical center, 46 % of the height, a bit above the middle. */
+  padding: 32px 16px calc(32px + 8dvh);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--hub-sea);
+}
+
+.hub::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--hub-tile-h)) 0 0 calc(-1 * var(--hub-tile-w));
+  background: var(--hub-pattern) 0 0 / var(--hub-tile-w) var(--hub-tile-h);
+  animation: hub-pattern var(--hub-speed) linear infinite;
+  rotate: 0.05deg;
+}
+
+@keyframes hub-pattern {
+  to {
+    transform: translate(var(--hub-dx, var(--hub-tile-w)), var(--hub-dy, var(--hub-tile-h)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub::before {
+    animation: none;
+  }
+}
+
+/* Durations keep the cones’ speed, about 13 px/s along the move. */
+[data-background='cones'] {
+  --hub-sea: var(--water);
+  --hub-tile-w: 240px;
+  --hub-tile-h: 208px;
+  --hub-speed: 24s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='208'><g fill='%2391dfcd' stroke='%2391dfcd' stroke-width='9' stroke-linejoin='round'><path transform='translate(30 26) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(150 26) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(90 78) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(210 78) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(30 130) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(150 130) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(90 182) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(210 182) rotate(-8)' d='M0-15L16 12H-16Z'/></g></svg>");
+}
+
+[data-background='dots'] {
+  --hub-sea: #f4cf5d;
+  --hub-tile-w: 64px;
+  --hub-tile-h: 64px;
+  --hub-speed: 6.9s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><g fill='%23f7da7d'><circle cx='16' cy='16' r='10'/><circle cx='48' cy='48' r='10'/></g></svg>");
+}
+
+[data-background='flowers'] {
+  --hub-sea: #b7a4e0;
+  --hub-tile-w: 112px;
+  --hub-tile-h: 96px;
+  --hub-speed: 11.2s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='96'><g id='f' transform='translate(28 24)' fill='%23c6b6ea'><circle cx='0' cy='-9' r='7'/><circle cx='8.6' cy='-2.8' r='7'/><circle cx='5.3' cy='7.3' r='7'/><circle cx='-5.3' cy='7.3' r='7'/><circle cx='-8.6' cy='-2.8' r='7'/><circle r='4' fill='%23b7a4e0'/></g><use href='%23f' x='56' y='48'/></svg>");
+}
+
+[data-background='tiles'] {
+  --hub-sea: #f2ac68;
+  --hub-tile-w: 72px;
+  --hub-tile-h: 72px;
+  --hub-speed: 7.7s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><g fill='%23f5bb82'><rect x='5' y='5' width='26' height='26' rx='8'/><rect x='41' y='41' width='26' height='26' rx='8'/></g></svg>");
+}
+
+[data-background='hearts'] {
+  --hub-sea: #f2a2b4;
+  --hub-tile-w: 80px;
+  --hub-tile-h: 72px;
+  --hub-speed: 8.2s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='72'><g fill='%23f5b5c3'><path transform='translate(20 18) rotate(-10)' d='M0 13C-15 3-13-12 0-5C13-12 15 3 0 13Z'/><path transform='translate(60 54) rotate(10)' d='M0 13C-15 3-13-12 0-5C13-12 15 3 0 13Z'/></g></svg>");
+}
+
+[data-background='sky'] {
+  --hub-sea: #7fc3e8;
+  --hub-tile-w: 180px;
+  --hub-tile-h: 150px;
+  --hub-speed: 17.7s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='150'><g fill='%2399cfed'><path transform='translate(36 30)' d='M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z'/><path transform='translate(126 105) scale(0.7)' d='M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z'/><path transform='translate(150 60) scale(0.6)' d='M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z'/><circle cx='120' cy='28' r='3'/><circle cx='40' cy='118' r='2.5'/><circle cx='86' cy='70' r='2'/></g></svg>");
+}
+
+[data-background='night'] {
+  --hub-sea: #3d5788;
+  --hub-tile-w: 180px;
+  --hub-tile-h: 150px;
+  --hub-speed: 17.7s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='150'><g fill='%23566fa0'><path transform='translate(36 30)' d='M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z'/><path transform='translate(126 105) scale(0.7)' d='M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z'/><circle cx='120' cy='28' r='3'/><circle cx='40' cy='118' r='2.5'/><circle cx='86' cy='70' r='2'/></g><path transform='translate(150 60) scale(0.6)' fill='%23566fa0' d='M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z'/></svg>");
+}
+
+[data-background='deep-sea'] {
+  --hub-sea: #22626a;
+  --hub-tile-w: 240px;
+  --hub-tile-h: 208px;
+  --hub-speed: 24s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='208'><g fill='%233c747c' stroke='%233c747c' stroke-width='9' stroke-linejoin='round'><path transform='translate(30 26) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(150 26) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(90 78) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(210 78) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(30 130) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(150 130) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(90 182) rotate(-8)' d='M0-15L16 12H-16Z'/><path transform='translate(210 182) rotate(-8)' d='M0-15L16 12H-16Z'/></g></svg>");
+}
+
+[data-background='plum'] {
+  --hub-sea: #553a66;
+  --hub-tile-w: 112px;
+  --hub-tile-h: 96px;
+  --hub-speed: 11.2s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='96'><g fill='%23695278'><g transform='translate(28 24)'><circle cx='0' cy='-9' r='7'/><circle cx='8.6' cy='-2.8' r='7'/><circle cx='5.3' cy='7.3' r='7'/><circle cx='-5.3' cy='7.3' r='7'/><circle cx='-8.6' cy='-2.8' r='7'/></g><g transform='translate(84 72)'><circle cx='0' cy='-9' r='7'/><circle cx='8.6' cy='-2.8' r='7'/><circle cx='5.3' cy='7.3' r='7'/><circle cx='-5.3' cy='7.3' r='7'/><circle cx='-8.6' cy='-2.8' r='7'/></g></g><g fill='%23553a66'><circle cx='28' cy='24' r='4'/><circle cx='84' cy='72' r='4'/></g></svg>");
+}
+
+[data-background='wine'] {
+  --hub-sea: #6e2f3c;
+  --hub-tile-w: 80px;
+  --hub-tile-h: 72px;
+  --hub-speed: 8.2s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='72'><g fill='%237f4853'><path transform='translate(20 18) rotate(-10)' d='M0 13C-15 3-13-12 0-5C13-12 15 3 0 13Z'/><path transform='translate(60 54) rotate(10)' d='M0 13C-15 3-13-12 0-5C13-12 15 3 0 13Z'/></g></svg>");
+}
+
+[data-background='cocoa'] {
+  --hub-sea: #57412f;
+  --hub-tile-w: 72px;
+  --hub-tile-h: 72px;
+  --hub-speed: 7.7s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><g fill='%236b5848'><rect x='5' y='5' width='26' height='26' rx='8'/><rect x='41' y='41' width='26' height='26' rx='8'/></g></svg>");
+}
+
+[data-background='moon'] {
+  --hub-sea: #2b3f68;
+  --hub-tile-w: 120px;
+  --hub-tile-h: 100px;
+  --hub-speed: 11.8s;
+  --hub-pattern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='100'><g fill='%2344567a'><circle cx='30' cy='25' r='13'/><circle cx='90' cy='75' r='13'/></g><g fill='%232b3f68'><circle cx='36' cy='20' r='11'/><circle cx='96' cy='70' r='11'/></g></svg>");
+}
+
+.hub-window {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  row-gap: clamp(24px, 3.05vw, 32px);
+  width: min(780px, 100%);
+  aspect-ratio: 770 / 390;
+  padding: 48px clamp(24px, 4.07vw, 44px);
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+
+.hub-bubble {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--cream);
+  pointer-events: none;
+}
+
+.hub-name {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--cream);
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 900;
+  line-height: 1.1;
+  /* A soft brown shadow keeps the cream title readable on light backgrounds. */
+  filter: drop-shadow(0 2px 6px rgb(90 70 45 / 0.25));
+}
+
+.hub-name svg {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hub-text {
+  position: relative;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(24px, 6.25cqw, 44px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.hub-apps {
+  position: relative;
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+}
+
+.hub-app {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--brown);
+  font-size: clamp(20px, 3.32cqw, 23px);
+  font-weight: 900;
+  text-decoration: none;
+  border-radius: 12px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hub-app-name {
+  padding: 6px 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hub-app:hover .hub-app-name {
+  background: var(--cream-dark);
+}
+
+.hub-footer {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 800;
+  filter: drop-shadow(0 1px 4px rgb(90 70 45 / 0.35));
+}
+
+.hub-opening {
+  position: fixed;
+  inset: 0;
+}
+
+.hub-footer .project-links {
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: 12px;
+  color: var(--brown);
+  background: var(--cream);
+  border-radius: 999px;
+}
+
+.hub-footer p {
+  margin: 8px 0 0;
+}
+
+@media (max-height: 600px) {
+  .hub {
+    height: 100dvh;
+    align-content: start;
+    row-gap: 24px;
+    padding-block: 88px 24px;
+    overflow-y: auto;
+  }
+
+  .hub-footer {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    translate: none;
+  }
+}

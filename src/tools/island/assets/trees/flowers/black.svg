@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 50" width="60" height="50">
+  <defs>
+    <g id="bloom">
+      <circle cx="0" cy="-5" r="5"/>
+      <circle cx="4.76" cy="-1.55" r="5"/>
+      <circle cx="2.94" cy="4.05" r="5"/>
+      <circle cx="-2.94" cy="4.05" r="5"/>
+      <circle cx="-4.76" cy="-1.55" r="5"/>
+      <circle r="3.2" fill="#c8423a"/>
+    </g>
+  </defs>
+  <ellipse cx="30" cy="44" rx="22" ry="4" fill="#000" opacity="0.2"/>
+  <path d="M30 44C18 42 10 34 8 28C16 30 24 36 30 44Z" fill="#2f6336"/>
+  <path d="M30 44C42 42 50 34 52 28C44 30 36 36 30 44Z" fill="#2f6336"/>
+  <path d="M30 44C24 36 22 28 24 22C30 28 32 36 30 44Z" fill="#519d55"/>
+  <path d="M30 44C36 36 38 28 36 22C30 28 28 36 30 44Z" fill="#519d55"/>
+  <use href="#bloom" transform="translate(16 26)" fill="#5c1f27"/>
+  <use href="#bloom" transform="translate(44 26)" fill="#5c1f27"/>
+  <use href="#bloom" transform="translate(30 15)" fill="#5c1f27"/>
+</svg>

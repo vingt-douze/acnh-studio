@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180" width="150" height="180">
+  <defs>
+    <path id="trunk" d="M64 168C66 128 70 90 84 54H94C82 92 78 130 80 168z"/>
+    <g id="fronds">
+      <path d="M89 52C66 34 34 36 10 62C36 52 62 54 89 58z"/>
+      <path d="M89 52C110 32 136 36 144 66C126 52 108 52 89 58z"/>
+      <path d="M89 54C74 64 58 84 54 110C68 88 80 74 92 62z"/>
+      <path d="M89 54C104 64 118 82 122 104C108 86 98 74 88 62z"/>
+      <path d="M89 52C78 28 52 12 24 18C50 24 70 36 86 56z"/>
+      <path d="M89 52C100 26 124 14 138 26C120 28 104 38 92 56z"/>
+    </g>
+  </defs>
+  <ellipse cx="75" cy="168" rx="34" ry="8" fill="#000" opacity="0.2"/>
+  <use href="#trunk" fill="#e4a249"/>
+  <path d="M73 168C72 130 76 92 89 54H94C82 92 78 130 80 168z" fill="#bc863e"/>
+  <use href="#fronds" fill="#3ba946"/>
+  <g fill="#5eca5b">
+    <path d="M89 52C78 28 52 12 24 18C50 24 70 36 86 56z"/>
+    <path d="M89 52C100 26 124 14 138 26C120 28 104 38 92 56z"/>
+    <path d="M89 52C66 38 40 40 22 56C42 48 64 50 89 56z"/>
+  </g>
+  <g fill="#6d8e1c">
+    <circle cx="82" cy="62" r="8"/>
+    <circle cx="96" cy="62" r="8"/>
+    <circle cx="89" cy="70" r="7"/>
+  </g>
+</svg>

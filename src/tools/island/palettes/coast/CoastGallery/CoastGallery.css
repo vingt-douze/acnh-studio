@@ -1,0 +1,59 @@
+.coast-gallery-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.coast-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.coast-chip {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brown-soft);
+  background: var(--cream-dark);
+  border-radius: 999px;
+}
+
+.coast-chip:hover:not([aria-pressed='true']) {
+  color: var(--brown);
+}
+
+.coast-chip[aria-pressed='true'] {
+  color: var(--cream);
+  background: var(--accent);
+}
+
+.coast-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-deep) transparent;
+  /* Pushes the scrollbar into the panel padding, away from the tiles. */
+  margin-right: -12px;
+  padding: 3px 18px 6px 3px;
+}
+
+.coast-gallery-group {
+  align-items: stretch;
+}
+
+.coast-gallery-group .menu-label {
+  font-size: 12px;
+}
+
+.coast-gallery-group .menu-label span {
+  color: var(--brown-soft);
+  font-weight: 600;
+}

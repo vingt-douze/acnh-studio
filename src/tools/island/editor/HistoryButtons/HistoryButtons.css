@@ -1,0 +1,21 @@
+/* Its top lines up with the menu's name tag. */
+.history {
+  top: 16px;
+}
+
+/* The undo/redo pill touches the top of the window: its bubbles open below. */
+.history .tip {
+  top: calc(100% + 12px);
+  bottom: auto;
+  transform-origin: 50% 0;
+}
+
+.history > button:last-of-type > .tip {
+  transform-origin: calc(100% - 22px) 0;
+}
+
+.history .tip::after {
+  top: auto;
+  bottom: calc(100% - 1px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}

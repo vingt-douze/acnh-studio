@@ -1,0 +1,31 @@
+.sea-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.island-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.island-canvas.pointer {
+  cursor: default;
+}
+
+.island-canvas.grab {
+  cursor: grab;
+}
+
+.island-canvas.guide {
+  cursor: pointer;
+}
+
+.island-canvas.panning,
+.island-canvas.grabbing {
+  cursor: grabbing;
+}

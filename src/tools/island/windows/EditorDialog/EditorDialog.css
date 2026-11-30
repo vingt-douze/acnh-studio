@@ -1,0 +1,80 @@
+.editor-dialog {
+  width: min(600px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  color: var(--brown);
+  background: var(--cream);
+  border: 0;
+  border-radius: 44px;
+  box-shadow: 0 12px 40px rgb(94 78 40 / 0.2);
+}
+
+.editor-dialog[open] {
+  animation: editor-dialog-in 180ms ease-out;
+}
+
+.editor-dialog::backdrop {
+  background: rgb(33 89 73 / 0.35);
+}
+
+.editor-dialog[open]::backdrop {
+  animation: editor-dialog-backdrop-in 180ms ease-out;
+}
+
+/* Kept on the last frame until the dialog closes, so it does not flash back. */
+.editor-dialog.closing {
+  animation: editor-dialog-out 150ms ease-in forwards;
+}
+
+.editor-dialog.closing::backdrop {
+  animation: editor-dialog-backdrop-out 150ms ease-in forwards;
+}
+
+@keyframes editor-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes editor-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes editor-dialog-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes editor-dialog-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.editor-dialog-card {
+  max-height: calc(100dvh - 64px);
+  padding: 40px 40px 28px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.editor-dialog-done {
+  display: block;
+  margin: 20px auto 0;
+  padding: 10px 28px;
+  font-weight: 800;
+  color: var(--cream);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.editor-dialog-done:hover {
+  background: color-mix(in srgb, var(--accent), black 15%);
+}

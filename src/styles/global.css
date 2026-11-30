@@ -1,0 +1,137 @@
+/* Colors measured on game screenshots, darkened under the WCAG contrast on cream (4.5:1 text, 3:1 icons and outlines).
+   The captions under the tiles (about 2.5:1) and the text on teal (about 3.4:1) stay lighter on purpose. */
+:root {
+  --cream: #fffae4;
+  --cream-dark: #f4ecd2;
+  --cream-deep: #eadfc1;
+  --brown: #7b6b54;
+  --brown-soft: #ad9f84;
+  --brand: #3c784c;
+  --accent: #00968e;
+  --gold: #bfa43f;
+  --danger: #c8432e;
+  --water: #79d6c2;
+  --cliff: #ebad70;
+  --category-bg: #d3e7cb;
+  --category-color: #8da989;
+  /* The panel's cream, halfway to white, so a bubble over the panel stands out. */
+  --bubble: color-mix(in srgb, var(--cream), white 50%);
+  --bubble-shadow: 0 8px 24px rgb(94 78 40 / 0.18), 0 1px 3px rgb(94 78 40 / 0.08);
+
+  font: 700 15px/1.35 'Nunito Variable', system-ui, sans-serif;
+  color: var(--brown);
+  background: var(--water);
+}
+
+button {
+  position: relative;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    transform 150ms;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Teal speech bubble of the game. Hover only: a shortcut key gives :focus-visible to the last clicked button,
+   so a focus rule would pin its bubble. */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--cream);
+  white-space: nowrap;
+  background: var(--accent);
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.85);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 120ms,
+    transform 120ms;
+  pointer-events: none;
+}
+
+.tip::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  width: 18px;
+  height: 10px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+
+.tip kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  font: 800 13px/1 'Nunito Variable', sans-serif;
+  color: var(--accent);
+  background: var(--cream);
+  border-radius: 7px;
+}
+
+/* The delay is on the hover state only, so the bubble waits to open but closes at once. */
+button:hover:not(:disabled) > .tip {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition-delay: 400ms;
+}
+
+.message {
+  padding: 24px;
+}
+
+/* The game's bubbles, measured frame by frame: they show opaque at 96.5 %, swell a little and settle, then close by
+   fading out at the same size. Slower here, for a calmer bounce. */
+@keyframes bubble-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.965);
+    animation-timing-function: linear;
+  }
+  6% {
+    opacity: 1;
+    transform: scale(0.968);
+    animation-timing-function: cubic-bezier(0.33, 0.6, 0.4, 1);
+  }
+  45% {
+    transform: scale(1.018);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+}
+
+@keyframes bubble-out {
+  to {
+    opacity: 0;
+  }
+}

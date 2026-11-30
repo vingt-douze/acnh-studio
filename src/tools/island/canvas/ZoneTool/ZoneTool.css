@@ -1,0 +1,29 @@
+/* Zone tool, a dev tool (key C): over the map, under the menus. */
+.zone-tool {
+  position: fixed;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.zone-rect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #e0287d;
+  background: rgb(224 40 125 / 0.15);
+  pointer-events: none;
+}
+
+.zone-label {
+  position: fixed;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--brown);
+  background: var(--cream);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgb(94 78 40 / 0.2);
+  pointer-events: none;
+}

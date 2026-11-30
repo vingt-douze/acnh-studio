@@ -1,0 +1,82 @@
+/* Icon-only pills of the game, in the corners of the window. Their bubbles line up with the
+   button's outer edge, so they stay on screen. */
+.pill {
+  position: fixed;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--cream);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(94 78 40 / 0.1);
+}
+
+/* Pill bubbles are centred on their button. The button at the window edge lines its bubble up with the edge instead. */
+:is(.view-controls, .history) > button:last-of-type > .tip {
+  left: auto;
+  right: 0;
+  transform: scale(0.85);
+  transform-origin: calc(100% - 22px) 100%;
+}
+
+.editor-controls > button:first-of-type > .tip {
+  transform: scale(0.85);
+  transform-origin: 22px 100%;
+}
+
+:is(.view-controls, .history) > button:last-of-type:hover:not(:disabled) > .tip,
+.editor-controls > button:first-of-type:hover:not(:disabled) > .tip {
+  transform: none;
+}
+
+:is(.view-controls, .history) > button:last-of-type > .tip::after {
+  left: auto;
+  right: 13px;
+  transform: none;
+}
+
+.editor-controls > button:first-of-type > .tip::after {
+  left: 13px;
+  transform: none;
+}
+
+.pill-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.pill-button:hover:not(:disabled, [aria-pressed='true']) {
+  background: var(--cream-dark);
+}
+
+.pill-button[aria-pressed='true'] {
+  color: var(--cream);
+  background: var(--accent);
+}
+
+.pill-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pill-icon polygon {
+  fill: currentColor;
+}
+
+.pill-divider {
+  width: 2px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--cream-deep);
+  border-radius: 1px;
+}

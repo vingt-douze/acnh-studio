@@ -1,0 +1,91 @@
+/* Name tag of the game dialogs, set across the top edge. Gold like the bells counter, for every title. */
+.name-tag {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  margin: 0;
+  padding: 4px 20px 5px;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--cream);
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--cream);
+  border-radius: 999px;
+  translate: -50% 0;
+  rotate: -3deg;
+}
+
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 10px;
+  border-block: 2px solid var(--cream-dark);
+}
+
+.tool-divider {
+  width: 1px;
+  height: 24px;
+  margin-inline: 6px;
+  background: var(--cream-deep);
+}
+
+/* Sits on the bottom edge of the circle, like the label of the selected category tab on top. */
+.brush-dimensions,
+.building-max {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* The same badge, next to a section title. */
+.section-count {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+.brush-dimensions,
+.building-max,
+.section-count,
+.pro-badge {
+  padding: 2px 7px 3px;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--cream);
+  background: var(--brand);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.beta-badge {
+  background: var(--gold);
+}

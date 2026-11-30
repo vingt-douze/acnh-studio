@@ -1,0 +1,19 @@
+/* While another island opens, the map takes no stroke. */
+main.switching {
+  cursor: progress;
+}
+
+main.switching > canvas {
+  pointer-events: none;
+}
+
+/* The panels open together as game bubbles when the editor loads. */
+main.opening :is(.menu, .history, .editor-controls, .view-dock > .pill) {
+  animation: bubble-in 380ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.opening :is(.menu, .history, .editor-controls, .view-dock > .pill) {
+    animation: none;
+  }
+}

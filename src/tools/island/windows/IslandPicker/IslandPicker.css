@@ -1,0 +1,293 @@
+/* Popovers scroll by default, which would clip the tail. */
+.island-list,
+.island-menu {
+  overflow: visible;
+}
+
+.island-list::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 10px;
+  background: var(--bubble);
+}
+
+.island-list::before {
+  top: calc(100% - 1px);
+  left: calc(var(--tail-x, 48px) - 9px);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.island-list:popover-open,
+.island-menu:popover-open {
+  animation: bubble-in 380ms both;
+}
+
+.island-list.closing,
+.island-menu.closing {
+  animation: bubble-out 200ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-list:popover-open,
+  .island-menu:popover-open,
+  .island-row.active {
+    animation: none;
+  }
+}
+
+.island-list-title {
+  margin: 0 0 4px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--brown-soft);
+}
+
+/* The island picker: the open island at the far left of the view pill, its list above, like the brush's popover. */
+.island-button {
+  anchor-name: --island-button;
+}
+
+.island-button .island-thumbnail {
+  border-radius: 6px;
+}
+
+.view-controls:has(.island-list:popover-open, .island-name-bubble:popover-open) .island-button > .tip {
+  display: none;
+}
+
+.island-list {
+  position: fixed;
+  inset: auto;
+  position-anchor: --island-button;
+  position-area: top span-right;
+  width: 320px;
+  margin: 0 0 12px -26px;
+  padding: 14px 10px 10px;
+  color: var(--brown);
+  background: var(--bubble);
+  border: 0;
+  border-radius: 30px;
+  box-shadow: var(--bubble-shadow);
+  transform-origin: var(--tail-x, 48px) calc(100% + 10px);
+}
+
+.island-list:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.island-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(360px, 60vh);
+  /* The thin scrollbar of the template gallery, in the bubble padding, away from the rows. */
+  margin: 0 -8px 0 0;
+  padding: 0 8px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-deep) transparent;
+  list-style: none;
+}
+
+.island-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border-radius: 16px;
+}
+
+.island-open,
+.island-rename {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px;
+  text-align: left;
+  border-radius: 16px;
+}
+
+/* On the whole row, "…" included: the island's button stops before it. */
+.island-row:not(.active):has(> .island-open:hover, > .island-more:hover) {
+  background: var(--cream-dark);
+}
+
+/* The game's moving stripes on the open island, discreet, in the teal of its check. One
+   period: 16px across the stripes. */
+.island-row.active {
+  --stripe: color-mix(in srgb, var(--accent) 8%, var(--bubble));
+  --stripe-dark: color-mix(in srgb, var(--accent) 13%, var(--bubble));
+  background: repeating-linear-gradient(-45deg, var(--stripe) 0 8px, var(--stripe-dark) 8px 16px) 0 0 / 22.627px 22.627px;
+  animation: island-stripes 3s linear infinite;
+}
+
+@keyframes island-stripes {
+  to {
+    background-position: 22.627px 0;
+  }
+}
+
+.island-row .island-thumbnail {
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.island-name {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.island-check {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.island-more {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.island-more svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.island-more:hover,
+.island-more[aria-expanded='true'] {
+  background: var(--cream-deep);
+}
+
+.island-rename {
+  grid-column: 1 / -1;
+}
+
+/* The text field of the island name window, smaller for the row: the text over a dashed line, the caret as the only
+   focus mark. */
+.island-rename input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px 10px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--brown);
+  caret-color: var(--accent);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--brown-soft) 65%, var(--cream-dark)) 0 6px, transparent 6px 10px)
+      left 12px bottom 6px / calc(100% - 24px) 2px no-repeat,
+    var(--cream-dark);
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+}
+
+/* The actions of one island, in a small bubble under its "…", over the list. Above it when the
+   window is too low. Anchored to the row: "Renommer" removes the "…" while the bubble fades out. */
+.island-row.menu-anchor {
+  anchor-name: --island-menu;
+}
+
+.island-menu {
+  position: fixed;
+  inset: auto;
+  position-anchor: --island-menu;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  min-width: 150px;
+  max-width: 240px;
+  margin: -10px 4px -10px 0;
+  padding: 6px;
+  color: var(--brown);
+  background: var(--bubble);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--bubble-shadow);
+  transform-origin: calc(100% - 18px) 0;
+}
+
+.island-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.island-menu-item {
+  padding: 8px 12px;
+  font-weight: 800;
+  text-align: left;
+  border-radius: 14px;
+}
+
+.island-menu-item:hover:not(:disabled) {
+  background: var(--cream-dark);
+}
+
+.island-menu-item.danger {
+  color: var(--danger);
+}
+
+.island-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+}
+
+.island-confirm p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.island-confirm div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* The pill buttons of the start window, smaller for the small bubble. */
+.island-action {
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--brown);
+  background: var(--cream-dark);
+  border: 0;
+  border-radius: 999px;
+}
+
+.island-action:hover:not(:disabled) {
+  background: var(--cream-deep);
+}
+
+.island-action.danger {
+  color: var(--danger);
+}
+
+.island-create {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-weight: 800;
+  color: var(--brown-soft);
+  border-radius: 16px;
+}
+
+.island-create:hover {
+  background: var(--cream-dark);
+}

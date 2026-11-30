@@ -1,0 +1,82 @@
+@media (prefers-reduced-motion: reduce) {
+  .bubble-drop {
+    display: none;
+  }
+}
+
+/* The game's droplets, measured frame by frame on a video: a big and a small one at opposite corners (18px radius
+   here), after the bubble. An em scales their size, offsets and drift with the bubble's shorter side. */
+.bubble-drops {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.bubble-drops.mirrored {
+  transform: scaleX(-1);
+}
+
+.bubble-drop {
+  --size: 11em;
+  --life: 520ms;
+  position: absolute;
+  font-size: clamp(0.7px, calc(0.6px + 0.32cqmin), 1.82px);
+  width: var(--size);
+  height: calc(var(--size) * 0.92);
+  pointer-events: none;
+  background: white;
+  border-radius: 56% 44% 52% 48% / 47% 55% 45% 53%;
+  transform: translate(-50%, -50%) scale(0);
+  animation: bubble-drop var(--life) linear 70ms both;
+}
+
+.bubble-drop.small {
+  --size: 6.5em;
+  --life: 430ms;
+}
+
+.bubble-drop:nth-child(1) {
+  --dx: 4em;
+  --dy: 0em;
+  --turn: 12deg;
+  top: 5em;
+  left: calc(100% + 4.5em);
+}
+
+.bubble-drop:nth-child(2) {
+  --dx: -1em;
+  --dy: -3em;
+  --turn: -20deg;
+  top: -8em;
+  left: calc(100% - 10.6em);
+}
+
+.bubble-drop:nth-child(3) {
+  --dx: 0em;
+  --dy: 4em;
+  --turn: 30deg;
+  top: calc(100% + 6.1em);
+  left: 8.3em;
+}
+
+.bubble-drop:nth-child(4) {
+  --dx: -4em;
+  --dy: -1em;
+  --turn: -8deg;
+  top: calc(100% - 8.8em);
+  left: -7.4em;
+}
+
+@keyframes bubble-drop {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  28% {
+    transform: translate(calc(-50% + var(--dx) * 0.25), calc(-50% + var(--dy) * 0.25)) scale(1) rotate(var(--turn));
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0) rotate(var(--turn));
+  }
+}

@@ -1,0 +1,61 @@
+/* Popovers scroll by default, which would clip the tail. */
+.island-name-bubble {
+  overflow: visible;
+}
+
+.island-name-bubble::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 10px;
+  background: var(--bubble);
+}
+
+.island-name-bubble:popover-open {
+  animation: bubble-in 380ms both;
+}
+
+.island-name-bubble.closing {
+  animation: bubble-out 200ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-name-bubble:popover-open:not(.closing) {
+    animation: none;
+  }
+}
+
+.view-controls:has(.island-list:popover-open) .island-name-bubble {
+  display: none;
+}
+
+/* Centred over the switch button: a short name would put the list's tail on the rounded corner. */
+.island-name-bubble {
+  position: fixed;
+  inset: auto;
+  position-anchor: --island-button;
+  position-area: top;
+  max-width: 260px;
+  margin: 0 0 12px;
+  padding: 9px 18px;
+  font-weight: 800;
+  color: var(--brown);
+  background: var(--bubble);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--bubble-shadow);
+  transform-origin: 50% calc(100% + 10px);
+}
+
+.island-name-bubble::before {
+  top: calc(100% - 1px);
+  left: calc(50% - 9px);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.island-name-bubble .island-name-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

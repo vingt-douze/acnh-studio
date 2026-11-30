@@ -1,0 +1,179 @@
+.brush-picker {
+  display: flex;
+  align-items: center;
+}
+
+.shape {
+  --shape-bg: var(--cream);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--brown);
+  background: var(--shape-bg);
+  border-radius: 50%;
+}
+
+.shape:hover {
+  --shape-bg: var(--cream-dark);
+}
+
+.shape[aria-pressed='true'] {
+  --shape-bg: var(--accent);
+  color: var(--cream);
+}
+
+.brush-size {
+  width: 28px;
+  height: 28px;
+}
+
+.brush-current {
+  --shape-bg: var(--cream-dark);
+}
+
+.building-side {
+  position: relative;
+}
+
+.building-side-art {
+  max-width: 30px;
+  max-height: 26px;
+}
+
+.tool:focus-visible,
+.brush-picker > .shape:focus-visible {
+  z-index: 2;
+}
+
+.brush-shapes {
+  position: fixed;
+  inset: auto;
+  position-area: bottom span-left;
+  /* Past the button's right edge, so the tail clears the rounded corner; low enough for its tip to clear the size
+     badge (7px under the button) by 2px. */
+  margin: 19px -26px 0 0;
+  padding: 12px;
+  color: var(--brown);
+  background: var(--bubble);
+  border: 0;
+  border-radius: 30px;
+  box-shadow: var(--bubble-shadow);
+  transform-origin: var(--tail-x, calc(100% - 48px)) -10px;
+}
+
+/* The tail of the tooltips, under the middle of the button (--tail-x, useAnimatedPopover).
+   Popovers scroll by default, which would clip the tail and add a scrollbar. */
+.brush-shapes {
+  overflow: visible;
+}
+
+.brush-shapes::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 10px;
+  background: var(--bubble);
+}
+
+.brush-shapes::before {
+  left: calc(var(--tail-x, calc(100% - 48px)) - 9px);
+  bottom: calc(100% - 1px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.brush-shapes:popover-open {
+  display: flex;
+  gap: 8px;
+}
+
+.brush-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 76px;
+  height: 64px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 16px;
+  --shape-bg: var(--cream-dark);
+}
+
+.brush-option:hover {
+  --shape-bg: var(--cream-deep);
+}
+
+/* A ring and a check badge on a white tile, as the game marks its choices. */
+.brush-option[aria-pressed='true'] {
+  --shape-bg: #fff;
+  color: var(--brown);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.brush-option[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8' fill='none' stroke='%23fffae4' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+
+.brush-picker:has(.brush-shapes:popover-open) .brush-current > .tip {
+  display: none;
+}
+
+.brush-icon {
+  fill: currentColor;
+}
+
+.brush-shapes:popover-open {
+  animation: bubble-in 380ms both;
+}
+
+.brush-shapes.closing {
+  animation: bubble-out 200ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brush-shapes:popover-open {
+    animation: none;
+  }
+}
+
+.choice-popover:popover-open {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice-title {
+  margin: 0 0 4px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--brown-soft);
+}
+
+.choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+  gap: 8px;
+}
+
+.choice-popover .brush-option {
+  width: 96px;
+  height: 76px;
+  padding-inline: 4px;
+  font-size: 12px;
+}
+
+.choice-art {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}

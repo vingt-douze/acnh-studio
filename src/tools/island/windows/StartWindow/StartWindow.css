@@ -1,0 +1,318 @@
+.start-window[open],
+.name-window[open] {
+  animation: bubble-in 380ms both;
+}
+
+.start-window.closing,
+.name-window.closing {
+  animation: bubble-out 200ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-window[open]:not(.closing),
+  .name-window[open]:not(.closing) {
+    animation: none;
+  }
+}
+
+/* The start window of a new island: a large game bubble with its droplets. The droplets
+   keep the 18px corner radius they were measured on. */
+.start-window {
+  width: min(860px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  color: var(--brown);
+  background: var(--bubble);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--bubble-shadow);
+  outline: none;
+}
+
+.start-window::backdrop {
+  background: rgb(33 89 73 / 0.35);
+}
+
+.start-window-content {
+  display: grid;
+  gap: 22px;
+  max-height: calc(100dvh - 64px);
+  padding: 26px 26px 24px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-deep) transparent;
+}
+
+.start-title {
+  margin: 0;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+/* The name window, asked after a start choice or an import. A small game bubble. */
+.name-window {
+  width: min(420px, calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  color: var(--brown);
+  background: var(--bubble);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--bubble-shadow);
+}
+
+.name-window::backdrop {
+  background: rgb(33 89 73 / 0.35);
+}
+
+.name-window-content {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 24px 22px;
+}
+
+/* One surface, the bubble's: no cream panels on it, only the beige of the fields and buttons. */
+.name-field {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brown-soft);
+}
+
+/* The text field of the game: a rounded box, the text on the left over a dashed line. The
+   caret is the only focus mark, as in the game. */
+.name-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 18px 14px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brown);
+  caret-color: var(--accent);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--brown-soft) 65%, var(--cream-dark)) 0 7px, transparent 7px 11px)
+      left 18px bottom 9px / calc(100% - 36px) 2px no-repeat,
+    var(--cream-dark);
+  border: 0;
+  border-radius: 16px;
+  outline: none;
+}
+
+.name-field input::placeholder {
+  color: var(--brown-soft);
+}
+
+/* 3 columns, one button each, whose pictures, titles and texts line up. */
+.start-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 12px;
+}
+
+.start-card {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
+  padding: 8px 8px 10px;
+  text-align: center;
+  color: var(--brown);
+  border-radius: 16px;
+}
+
+/* The hover of the rows of "Vos îles". */
+.start-card:hover {
+  background: var(--cream-dark);
+}
+
+.start-card-title {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.start-card-text {
+  margin: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--brown-soft);
+}
+
+/* A note, not a step: the island works the same, Pro mode just turns on. */
+.start-card-foot {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brown-soft);
+}
+
+.start-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 172px;
+  background: var(--water);
+  border-radius: 12px;
+}
+
+.start-art .island-thumbnail {
+  display: block;
+  border-radius: 8px;
+}
+
+.start-guide-art {
+  position: relative;
+  line-height: 0;
+}
+
+.start-guide-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.start-guide-art rect {
+  fill: rgb(25 195 180 / 0.2);
+  stroke: #19c3b4;
+  stroke-width: 1.4;
+  stroke-dasharray: 4 2.5;
+}
+
+.start-guide-art rect.hovered {
+  fill: rgb(25 195 180 / 0.45);
+  stroke: white;
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+  animation: start-acre 1.6s ease-in-out infinite;
+}
+
+@keyframes start-acre {
+  50% {
+    fill: rgb(25 195 180 / 0.15);
+  }
+}
+
+.start-photos {
+  position: relative;
+  width: 132px;
+  height: 128px;
+}
+
+.start-photo {
+  position: absolute;
+  inset: 4px 0 auto;
+  padding: 8px 8px 22px;
+  line-height: 0;
+  background: var(--bubble);
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgb(94 78 40 / 0.18);
+  rotate: -5deg;
+}
+
+.start-photo:first-child {
+  height: 96px;
+  rotate: 7deg;
+}
+
+.start-photo .island-thumbnail {
+  border-radius: 2px;
+}
+
+.start-photo-badge {
+  position: absolute;
+  right: -12px;
+  bottom: -2px;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  box-sizing: border-box;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 80 75 / 0.3);
+}
+
+.start-button {
+  padding: 10px 26px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--brown);
+  background: var(--cream-dark);
+  border-radius: 999px;
+}
+
+.start-button:hover {
+  background: var(--cream-deep);
+}
+
+.start-cancel {
+  justify-self: center;
+}
+
+.start-primary {
+  padding: 10px 32px;
+  color: var(--cream);
+  background: var(--accent);
+}
+
+.start-primary:hover {
+  background: color-mix(in srgb, var(--accent), black 15%);
+}
+
+/* A long island name is cut with "…": the bubble keeps its width. */
+.name-choice {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.name-choice .sub-tab {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name-choice .sub-tab:first-child {
+  flex: none;
+}
+
+.name-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .start-cards {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+
+  .start-card {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-guide-art rect.hovered {
+    animation: none;
+  }
+}

@@ -1,0 +1,225 @@
+.coast-template-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coast-template {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  color: var(--brown-soft);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.coast-template-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.coast-template .coast-template-art {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 150ms, transform 150ms;
+}
+
+.coast-template-wide {
+  grid-column: span 2;
+}
+
+.coast-template-art-wide {
+  aspect-ratio: 2;
+}
+
+.coast-template:hover .coast-template-art {
+  transform: translateY(-2px);
+}
+
+.coast-template[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.coast-template[aria-pressed='true'] .coast-template-art {
+  outline-color: var(--accent);
+}
+
+.building-side > .coast-template-art {
+  width: 26px;
+  height: auto;
+  border-radius: 4px;
+}
+
+.levels {
+  display: flex;
+  gap: 14px;
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  /* 14px: "Péninsule" fits whole in its column. */
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown-soft);
+}
+
+/* The side grows with the level and the top shrinks. The dark edge gets darker as the top gets lighter: the light
+   tops are as light as the cliff, and the edge must stand out from both. */
+.level-tile {
+  --side: calc(5px + var(--level) * 5px);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 calc(-1 * var(--side)) 0 var(--cliff),
+    inset 0 calc(-1 * var(--side) - 4px) 0 rgb(0 0 0 / calc(0.04 + var(--level) * 0.085));
+  transition: transform 150ms;
+}
+
+.surface-tile {
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.08);
+}
+
+.water-tile {
+  position: relative;
+}
+
+.water-tile::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--cream);
+  mask: var(--water-icon) center / contain no-repeat;
+  opacity: 0.35;
+}
+
+/* 48px tall like the level tiles, border included. The see-through part of a footprint is placed on that scale. */
+.building-tile {
+  position: relative;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-radius: 4px;
+  background-origin: border-box;
+  box-shadow: none;
+}
+
+.building-art {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.floor-tile {
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.12);
+  background-size: cover;
+}
+
+/* 3 equal columns as wide as the menu, so tiles line up across the Remod'île and Sols tabs. */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 0;
+  align-self: stretch;
+}
+
+/* Long tips of the first column would pass the window edge: they start at the tile, like the first category tab.
+   34px is half a column of the 204px panel. */
+.tile-grid > :nth-child(3n + 1) > .tip {
+  left: 0;
+  transform: scale(0.85);
+  transform-origin: 34px 100%;
+}
+
+.tile-grid > :nth-child(3n + 1):hover > .tip {
+  transform: none;
+}
+
+.tile-grid > :nth-child(3n + 1) > .tip::after {
+  left: 34px;
+}
+
+/* A row holds as many tiles as fit, a wide one next to a square one. 20px between tiles like the floors.
+   The row gap leaves room for the count badges. */
+.buildings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 20px;
+  align-self: stretch;
+}
+
+.buildings .level {
+  padding: 0;
+}
+
+.floors .level {
+  padding-inline: 2px;
+  font-size: 12px;
+}
+
+.bridge-art-tile {
+  display: grid;
+  place-items: center;
+  box-shadow: none;
+}
+
+.sub-tabs {
+  display: flex;
+  align-self: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--cream-dark);
+  border-radius: 999px;
+}
+
+.sub-tab {
+  padding: 5px 16px;
+  font-weight: 800;
+  color: var(--brown-soft);
+  border-radius: 999px;
+}
+
+.sub-tab:hover:not([aria-selected='true'], [aria-checked='true']) {
+  color: var(--brown);
+}
+
+.sub-tab[aria-selected='true'],
+.sub-tab[aria-checked='true'] {
+  color: var(--cream);
+  background: var(--accent);
+}
+
+/* One line, cut with a single "…" when it outgrows the tile column. */
+.level-label {
+  /* The column less 3px between 2 labels, over the padding of the button. */
+  max-width: calc(100% + 5px);
+  margin-inline: -2.5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.level:hover .level-tile {
+  transform: translateY(-2px);
+}
+
+.level[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.level[aria-pressed='true'] .level-tile {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}

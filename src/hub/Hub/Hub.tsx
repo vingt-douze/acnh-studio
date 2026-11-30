@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigation } from 'react-router'
 import { BubbleDrops } from '@/shared/BubbleDrops/BubbleDrops'
 import { ProjectLinks } from '@/shared/ProjectLinks/ProjectLinks'
 import { randomHubBackground } from '@/hub/hubBackgrounds'
+import { startLaunch } from '@/hub/hubLaunch'
 import { IslandStudioIcon } from '@/hub/IslandStudioIcon/IslandStudioIcon'
 import './Hub.css'
 
@@ -65,11 +66,28 @@ function bubblePath(t: number) {
   return `${d}Z`
 }
 
+// Measured on a game recording: the app color takes the place of the icon at once, then grows to the middle of the
+// window. Its straight edges end past every corner of the window.
+function launchFrom(icon: HTMLElement) {
+  const { left, top, width, height } = icon.getBoundingClientRect()
+  const sea = {
+    left,
+    top,
+    width,
+    height,
+    '--dx': `${innerWidth / 2 - left - width / 2}px`,
+    '--dy': `${innerHeight / 2 - top - height / 2}px`,
+    '--scale': Math.hypot(innerWidth, innerHeight) / width,
+  } as CSSProperties
+  return { sea, logo: { width: icon.offsetWidth } }
+}
+
 export function Hub() {
   const { t } = useTranslation()
   const bubble = useRef<SVGPathElement>(null)
   const [background] = useState(randomHubBackground)
-  const opening = useNavigation().state === 'loading'
+  const opening = useNavigation().location?.pathname
+  const [launch, setLaunch] = useState<ReturnType<typeof launchFrom>>()
   useEffect(() => { document.title = 'ACNH Studio' }, [])
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -93,7 +111,14 @@ export function Hub() {
         </svg>
         <h2 className="hub-text">{t('hub.message')}</h2>
         <nav className="hub-apps" aria-label={t('hub.apps')}>
-          <Link className="hub-app" to="/island">
+          <Link
+            className="hub-app"
+            to="/island"
+            onClick={(e) => {
+              startLaunch()
+              setLaunch(launchFrom(e.currentTarget.querySelector<HTMLElement>('.hub-app-icon')!))
+            }}
+          >
             <IslandStudioIcon />
             <span className="hub-app-name">Island Studio</span>
           </Link>
@@ -104,10 +129,13 @@ export function Hub() {
         <ProjectLinks />
         <p>{t('common.fanNotice')}</p>
       </footer>
-      {/* The startup loader of index.html, whose styles stay in the page, while a tool loads. */}
-      {opening && (
-        <div className="startup hub-opening" role="status" aria-busy="true" aria-label={t('common.loading')}>
-          <span className="loading-spinner" aria-hidden="true" />
+      {/* A click that opens a new tab starts no navigation, so the sea waits for it. */}
+      {launch && opening === '/island' && (
+        <div className="hub-launch" role="status" aria-label={t('common.loading')}>
+          <span className="hub-launch-sea" style={launch.sea} />
+          <span className="hub-launch-logo" style={launch.logo}>
+            <IslandStudioIcon />
+          </span>
         </div>
       )}
     </main>

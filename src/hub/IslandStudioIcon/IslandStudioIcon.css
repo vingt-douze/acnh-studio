@@ -69,13 +69,14 @@
   animation: icon-grid 2.12s linear infinite;
 }
 
-/* Scale 1.3: at the top of the hop the eraser leaves the frame by about 6 %, plus the island breath. */
-.hub-app:hover .icon-pencil {
+/* Scale 1.3: at the top of the hop the eraser leaves the frame by about 6 %, plus the island breath. The logo of the
+   hub's launch keeps these hover moves. */
+:is(.hub-app:hover, .hub-launch-logo) .icon-pencil {
   transform: scale(1.3);
 }
 
 /* The pencil hops along its axis and lands on the river, like the map pin. */
-.hub-app:hover .icon-pencil-move {
+:is(.hub-app:hover, .hub-launch-logo) .icon-pencil-move {
   animation: icon-hop 0.53s infinite;
 }
 
@@ -84,7 +85,7 @@
   transform-origin: 50% 48%;
 }
 
-.hub-app:hover .icon-island {
+:is(.hub-app:hover, .hub-launch-logo) .icon-island {
   animation: icon-breath 1.06s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
 }
 
@@ -145,12 +146,12 @@
 
   .hub-app:hover .hub-app-icon,
   .hub-app:active .hub-app-icon,
-  .hub-app:hover .icon-pencil {
+  :is(.hub-app:hover, .hub-launch-logo) .icon-pencil {
     transform: none;
   }
 
-  .hub-app:hover .icon-pencil-move,
-  .hub-app:hover .icon-island,
+  :is(.hub-app:hover, .hub-launch-logo) .icon-pencil-move,
+  :is(.hub-app:hover, .hub-launch-logo) .icon-island,
   .hub-app:hover .icon-grid {
     animation: none;
   }

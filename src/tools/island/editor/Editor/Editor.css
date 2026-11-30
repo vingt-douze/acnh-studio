@@ -7,6 +7,17 @@ main.switching > canvas {
   pointer-events: none;
 }
 
+/* The map fades in over the sea in 100 ms, as the content of the game's phone apps. */
+main.opening > canvas {
+  animation: map-in 100ms both;
+}
+
+@keyframes map-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* The panels open together as game bubbles when the editor loads. */
 main.opening :is(.menu, .history, .editor-controls, .view-dock > .pill) {
   animation: bubble-in 380ms both;

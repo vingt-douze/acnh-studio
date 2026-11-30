@@ -230,6 +230,60 @@
   background: var(--cream-dark);
 }
 
+/* Measured on a game recording at 30 fps: the color grows in about 230 ms, slowly then fast, and gets rounder as it
+   grows. The logo appears in the middle halfway through and stays until the app shows. */
+.hub-launch {
+  position: fixed;
+  inset: 0;
+}
+
+.hub-launch-sea {
+  position: fixed;
+  border-radius: 28%;
+  background: var(--water);
+  animation: hub-launch-grow 230ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes hub-launch-grow {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(var(--scale));
+  }
+}
+
+.hub-launch-logo {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  animation: hub-launch-logo 150ms 110ms ease-out both;
+}
+
+@keyframes hub-launch-logo {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+.hub-launch-logo .hub-app-icon {
+  width: 100%;
+}
+
+.hub-launch-logo .icon-frame {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-launch-sea {
+    transform: translate(var(--dx), var(--dy)) scale(var(--scale));
+    animation: hub-launch-logo 200ms both;
+  }
+
+  .hub-launch-logo {
+    animation: none;
+  }
+}
+
 .hub-footer {
   position: absolute;
   bottom: 20px;
@@ -242,11 +296,6 @@
   font-size: 14px;
   font-weight: 800;
   filter: drop-shadow(0 1px 4px rgb(90 70 45 / 0.35));
-}
-
-.hub-opening {
-  position: fixed;
-  inset: 0;
 }
 
 .hub-footer .project-links {

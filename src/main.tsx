@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import '@fontsource-variable/nunito'
 import './styles/global.css'
 import { Hub } from './hub/Hub/Hub'
+import { launchDone } from './hub/hubLaunch'
 import { initializeLanguage } from './i18n/language'
 
 const routes: RouteObject[] = [
@@ -12,7 +13,10 @@ const routes: RouteObject[] = [
   {
     path: '/island',
     lazy: {
-      loader: async () => (await import('./tools/island/loadIslandStudio')).loadIslandStudio,
+      loader: async () => {
+        const { loadIslandStudio } = await import('./tools/island/loadIslandStudio')
+        return async () => (await Promise.all([loadIslandStudio(), launchDone()]))[0]
+      },
       Component: async () => (await import('./tools/island/IslandStudio')).IslandStudio,
       ErrorBoundary: async () => (await import('./tools/island/IslandStudio')).IslandLoadError,
     },

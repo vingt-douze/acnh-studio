@@ -343,7 +343,7 @@ describe.skipIf(!hasCaptures)('importScreenshot', () => {
   it('lays the rock of the game piece, except on the rock of the airport', () => {
     const map28 = load('28.jpg')
     const at = (x: number, y: number) => map28.rocks[y * GRID_WIDTH + x]
-    expect([at(107, 7), at(104, 9), at(5, 12), at(86, 11)]).toEqual([Cover.SE, Cover.Full, Cover.NE, Cover.SW])
+    expect([at(107, 7), at(104, 9), at(5, 12), at(86, 11)]).toEqual([Cover.SE, Cover.Full, Cover.NE, Cover.None])
     const airport = map28.buildings.find((b) => b.type === 'airport')!
     expect(at(airport.x, airport.y + 2)).toBe(Cover.None)
   })

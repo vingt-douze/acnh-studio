@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
+import { Analytics } from '@vercel/analytics/react'
 import '@fontsource-variable/nunito'
 import './styles/global.css'
 import { Hub } from './hub/Hub/Hub'
@@ -43,4 +44,4 @@ if (!router.state.initialized) {
     })
   })
 }
-createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /><Analytics /></StrictMode>)

@@ -7,7 +7,7 @@ import { happyMatch, importHappyIsland, importHappyPicture, readHappyIsland } fr
 import type { Picture } from './picture'
 import { CAPTURES, crop, hasCaptures, readCapture } from './testCaptures'
 
-// The shared pictures are RGB.
+// A shared picture has lost the alpha of the hidden map: only its colours count.
 function readShared(name: string): Picture {
   const png = decode(readFileSync(`${CAPTURES}/${name}`))
   const data = new Uint8Array(png.width * png.height * 4).fill(255)
@@ -144,7 +144,7 @@ describe.skipIf(!hasCaptures)('Happy Island Designer', () => {
     expect(count((i) => grid.floors[i] !== Floor.None)).toBeGreaterThan(500)
   })
 
-  // Capture 50, a picture cropped by a tester at another shape, the top of the map cut.
+  // Capture 50, a picture cropped by a tester at another shape, the top of the map cut, its alpha all opaque.
   it('reads a cropped shared picture', () => {
     const shared = readShared('50.png')
     const frame = happyMatch(shared)?.frame

@@ -4,7 +4,7 @@ export const en = {
     loadError: 'Unable to load: {{error}}',
     close: 'Close',
     settings: 'Settings',
-    fanNotice: 'Fan project, not affiliated with Nintendo.',
+    fanNotice: 'Open-source fan project, not affiliated with Nintendo.',
     projectLinks: 'Project links',
     discord: 'Discord',
     github: 'GitHub',

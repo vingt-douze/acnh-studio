@@ -4,7 +4,7 @@ export const fr = {
     loadError: 'Chargement impossible : {{error}}',
     close: 'Fermer',
     settings: 'Réglages',
-    fanNotice: 'Projet de fan, sans lien avec Nintendo.',
+    fanNotice: 'Projet de fan open source, sans lien avec Nintendo.',
     projectLinks: 'Liens du projet',
     discord: 'Discord',
     github: 'GitHub',

@@ -7,6 +7,14 @@ import { happyMatch, importHappyIsland, importHappyPicture, readHappyIsland } fr
 import type { Picture } from './picture'
 import { CAPTURES, crop, hasCaptures, readCapture } from './testCaptures'
 
+// The shared pictures are RGB.
+function readShared(name: string): Picture {
+  const png = decode(readFileSync(`${CAPTURES}/${name}`))
+  const data = new Uint8Array(png.width * png.height * 4).fill(255)
+  for (let i = 0; i < png.width * png.height; i++) for (let c = 0; c < 3; c++) data[i * 4 + c] = png.data[i * png.channels + c]
+  return { width: png.width, height: png.height, data }
+}
+
 describe.skipIf(!hasCaptures)('Happy Island Designer', () => {
   let picture: Picture
   let map: NonNullable<ReturnType<typeof readHappyIsland>>
@@ -126,10 +134,7 @@ describe.skipIf(!hasCaptures)('Happy Island Designer', () => {
 
   // Capture 49, a real picture without its map: RGB, blurred colours, many drawings of objects.
   it('reads a shared picture by its pixels', () => {
-    const shared = decode(readFileSync(`${CAPTURES}/49.png`))
-    const data = new Uint8Array(shared.width * shared.height * 4).fill(255)
-    for (let i = 0; i < shared.width * shared.height; i++) for (let c = 0; c < 3; c++) data[i * 4 + c] = shared.data[i * shared.channels + c]
-    const result = importHappyPicture({ width: shared.width, height: shared.height, data })
+    const result = importHappyPicture(readShared('49.png'))
     if (!result || !('grid' in result)) throw new Error('not imported')
     const { grid } = result
     const count = (f: (i: number) => boolean) => Array.from({ length: GRID_WIDTH * GRID_HEIGHT }, (_, i) => i).filter(f).length
@@ -138,4 +143,22 @@ describe.skipIf(!hasCaptures)('Happy Island Designer', () => {
     expect(count((i) => grid.island[i] !== 5 && grid.beach[i] !== 0)).toBeGreaterThan(300)
     expect(count((i) => grid.floors[i] !== Floor.None)).toBeGreaterThan(500)
   })
+
+  // Capture 50, a picture cropped by a tester at another shape, the top of the map cut.
+  it('reads a cropped shared picture', () => {
+    const shared = readShared('50.png')
+    const frame = happyMatch(shared)?.frame
+    if (!frame) throw new Error('not found')
+    expect(Math.abs(frame.x - 86)).toBeLessThan(1)
+    expect(Math.abs(frame.y + 8.7)).toBeLessThan(1)
+    expect(Math.abs(frame.pitch - 9.38)).toBeLessThan(0.02)
+    const result = importHappyPicture(shared)
+    if (!result || !('grid' in result)) throw new Error('not imported')
+    const { grid } = result
+    const count = (f: (i: number) => boolean) => Array.from({ length: GRID_WIDTH * GRID_HEIGHT }, (_, i) => i).filter(f).length
+    for (let level = 0; level <= 2; level++) expect(count((i) => grid.island[i] === 5 && grid.levels[i] === level)).toBeGreaterThan(300)
+    expect(count((i) => grid.water[i] !== 0)).toBeGreaterThan(300)
+    expect(count((i) => grid.island[i] !== 5 && grid.beach[i] !== 0)).toBeGreaterThan(300)
+    expect(count((i) => grid.floors[i] !== Floor.None)).toBeGreaterThan(500)
+  }, 20000)
 })

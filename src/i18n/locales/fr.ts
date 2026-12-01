@@ -264,7 +264,7 @@ export const fr = {
     saveError: 'Erreur de sauvegarde',
     conflict: 'L’île a changé dans un autre onglet. Les modifications non enregistrées ont été abandonnées.',
     unreadableImage: 'Image illisible.',
-    fullScreenshot: 'Il faut une capture d’écran entière de la carte du jeu, en 16:9.',
+    noMap: 'Aucune carte sur l’image. Il faut une capture de la carte du jeu, un export d’Island Studio ou de Happy Island Designer.',
     happyIsland: 'Carte de Happy Island Designer importée : terrain, chemins et objets. {{undo}} pour annuler.',
     happyPicture: 'Image de Happy Island Designer importée : terrain et chemins, sans les objets. {{undo}} pour annuler.',
     imported: 'Île importée. {{undo}} pour annuler, O pour voir la référence.',

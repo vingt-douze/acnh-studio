@@ -170,7 +170,7 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
     const picture = await readPicture(file)
     if (!picture) return showNotice(t('notices.unreadableImage'))
     const png = await cropOverlay(picture)
-    if (!png) return showNotice(t('notices.fullScreenshot'))
+    if (!png) return showNotice(t('notices.noMap'))
     setOverlayImage(await createImageBitmap(png))
     setView((current) => ({ ...current, overlay: true }))
     await save(grid, png)

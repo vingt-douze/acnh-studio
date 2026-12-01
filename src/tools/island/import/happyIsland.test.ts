@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { decode } from 'fast-png'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { Floor, GRID_HEIGHT, GRID_WIDTH } from '@/tools/island/terrain/grid'
-import { importHappyIsland, importHappyPicture, readHappyIsland } from './happyIsland'
+import { happyMatch, importHappyIsland, importHappyPicture, readHappyIsland } from './happyIsland'
 import type { Picture } from './picture'
-import { CAPTURES, hasCaptures } from './testCaptures'
+import { CAPTURES, crop, hasCaptures, readCapture } from './testCaptures'
 
 describe.skipIf(!hasCaptures)('Happy Island Designer', () => {
   let picture: Picture
@@ -107,6 +107,21 @@ describe.skipIf(!hasCaptures)('Happy Island Designer', () => {
     expect(same).toBeGreaterThan(GRID_WIDTH * GRID_HEIGHT * 0.99)
     expect(importHappyPicture({ width: 1920, height: 1080, data: new Uint8Array(1920 * 1080 * 4) })).toBeUndefined()
     expect(importHappyPicture({ width: 1348, height: 1102, data: new Uint8Array(1348 * 1102 * 4).fill(255) })).toBeUndefined()
+  }, 20000)
+
+  // A crop at another shape that cuts the first acre line and the top of the map.
+  it('finds the map on a cropped export', () => {
+    const { frame } = happyMatch(picture)!
+    const found = happyMatch(crop(picture, 270, 110, 876, 937))?.frame
+    if (!found) throw new Error('not found')
+    expect(Math.abs(found.x + 270 - frame.x)).toBeLessThan(1)
+    expect(Math.abs(found.y + 110 - frame.y)).toBeLessThan(1)
+    expect(Math.abs(found.pitch - frame.pitch)).toBeLessThan(0.02)
+  }, 20000)
+
+  // The game colours differ a little from those of the export: a cropped screenshot goes to the screenshot import.
+  it('leaves a cropped game screenshot', () => {
+    for (const name of ['01.jpg', '27.jpg']) expect(happyMatch(crop(readCapture(name), 256, 0, 832, 720))).toBeUndefined()
   }, 20000)
 
   // Capture 49, a real picture without its map: RGB, blurred colours, many drawings of objects.

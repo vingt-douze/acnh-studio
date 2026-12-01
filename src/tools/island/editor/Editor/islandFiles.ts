@@ -36,7 +36,7 @@ export async function readImport(file: File, t: TFunction, showNotice: (text: st
   }
   const result = picture ? importScreenshot(picture) : undefined
   if (!picture || !result) return void showNotice(t('notices.unreadableImage'))
-  if ('error' in result) return void showNotice(t('notices.fullScreenshot'))
+  if ('error' in result) return void showNotice(t('notices.noMap'))
   return { grid: result.grid, notice: t('notices.imported', { undo: shortcutKeys('⌘Z') }), overlay: await cropOverlay(picture) }
 }
 

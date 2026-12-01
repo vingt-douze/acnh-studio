@@ -264,7 +264,7 @@ export const en = {
     saveError: 'Unable to save',
     conflict: 'The island changed in another tab. Unsaved changes were discarded.',
     unreadableImage: 'Unable to read the image.',
-    fullScreenshot: 'Use a full 16:9 screenshot of the game map.',
+    noMap: 'No map on the image. Use a screenshot of the game map, or an export from Island Studio or Happy Island Designer.',
     happyIsland: 'Happy Island Designer map imported: terrain, paths and objects. {{undo}} to undo.',
     happyPicture: 'Happy Island Designer picture imported: terrain and paths, without the objects. {{undo}} to undo.',
     imported: 'Island imported. {{undo}} to undo, O to view the reference.',

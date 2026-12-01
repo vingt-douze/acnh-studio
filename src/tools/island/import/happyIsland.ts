@@ -7,7 +7,7 @@ import { OPPOSITE_CORNER } from '@/tools/island/terrain/rules'
 import type { BridgeAxis, BridgeType, InclineSide, InclineType } from '@/tools/island/terrain/infrastructure'
 import { type FlowerColor, type Fruit, FLOWER_COLORS, FRUITS, type Tree, type TreeType } from '@/tools/island/terrain/trees'
 import { AIRPORT_COLUMN, AIRPORT_ROWS, type ImportResult, importScreenshot } from './importScreenshot'
-import { alignFrame, type Frame, type Picture, frameOf } from './picture'
+import { alignFrame, detectFrame, type Frame, type Picture, frameOf, PALETTE } from './picture'
 
 // Reads the PNG exports of Happy Island Designer. The export hides its map in the pixels (steganography.js encoding),
 // with the number of each border tile.
@@ -400,23 +400,28 @@ function mapArea({ width, height, data }: Picture, frame: Frame) {
   }
 }
 
-function matchVeil(picture: Picture, frame: Frame): { veil: number; share: number } {
+// `game`: the share of the map closer to the game colours than to the export colours, under the same veil.
+function matchVeil(picture: Picture, frame: Frame): { veil: number; share: number; game: number } {
   const { left, top, right, bottom, rgb } = mapArea(picture, frame)
-  let best = { veil: 0, score: Infinity, share: 0 }
+  let best = { veil: 0, score: Infinity, share: 0, game: 0 }
   for (const veil of VEILS) {
     const palette = COLOURS.map(([colour]) => veiled(colour, veil))
+    const gamePalette = PALETTE.map(([, colour]) => veiled(colour, veil))
     let score = 0
     let matched = 0
+    let game = 0
     let count = 0
     for (let y = top; y < bottom; y += 5) {
       for (let x = left; x < right; x += 5) {
         const [i, distance] = nearest(palette, ...rgb(x, y))
         score += distance
         count++
-        if (i >= 0) matched++
+        if (i < 0) continue
+        matched++
+        if (nearest(gamePalette, ...rgb(x, y))[1] < distance) game++
       }
     }
-    if (score < best.score) best = { veil, score, share: matched / count }
+    if (score < best.score) best = { veil, score, share: matched / count, game: game / count }
   }
   return best
 }
@@ -456,14 +461,17 @@ function setPixelFloors(grid: Grid, floors: Uint8Array, width: number, frame: Fr
   }
 }
 
-// The place of the map on an export, at any size, and the veil of its grid. Undefined for a picture of another shape
-// or of other colours: the exports seen match on 91 and 93 % of their map, a white picture on 0 %, noise on 10 %.
+// The place of the map on an export, at any size, or on a cropped copy, and the veil of its grid. Undefined for a
+// picture of other colours: the exports seen match on 91 and 93 % of their map, a white picture on 0 %, noise on 10 %.
 export function happyMatch(picture: Picture): { frame: Frame; veil: number } | undefined {
-  if (Math.abs(picture.width / picture.height - EXPORT.width / EXPORT.height) > 0.02) return undefined
+  if (frameOf(picture.width, picture.height)) return undefined
   const k = picture.width / EXPORT.width
-  const frame = alignFrame(picture, { x: EXPORT.x * k, y: EXPORT.y * k, pitch: EXPORT.pitch * k })
-  const { veil, share } = matchVeil(picture, frame)
-  return share >= MIN_SHARE ? { frame, veil } : undefined
+  const frame = Math.abs(picture.width / picture.height - EXPORT.width / EXPORT.height) > 0.02
+    ? detectFrame(picture)
+    : alignFrame(picture, { x: EXPORT.x * k, y: EXPORT.y * k, pitch: EXPORT.pitch * k })
+  if (!frame) return undefined
+  const { veil, share, game } = matchVeil(picture, frame)
+  return share >= MIN_SHARE && game < share / 2 ? { frame, veil } : undefined
 }
 
 // Terrain and paths only: its drawings of objects are not read.

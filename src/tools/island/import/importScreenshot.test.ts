@@ -9,7 +9,7 @@ import { isValidWater } from '@/tools/island/terrain/water'
 import { findGameCoast } from './gamePieces'
 import { importScreenshot } from './importScreenshot'
 import { findFrame, Paint, paintOf } from './picture'
-import { CAPTURES, hasCaptures, readCapture } from './testCaptures'
+import { CAPTURES, crop, hasCaptures, readCapture } from './testCaptures'
 
 const imports = new Map<string, Grid>()
 
@@ -32,8 +32,25 @@ describe.skipIf(!hasCaptures)('importScreenshot', () => {
     types = grid.buildings.map((b) => b.type)
   })
 
-  it('refuses a picture that is not 16:9', () => {
+  it('refuses a picture without a map', () => {
     expect(importScreenshot({ width: 400, height: 400, data: new Uint8Array(400 * 400 * 4) })).toEqual({ error: 'shape' })
+  })
+
+  // The map moves with the crop; a crop that cuts lines and land still finds it.
+  it('finds the map on a cropped screenshot', () => {
+    const full = readCapture('27.jpg')
+    const frame = findFrame(full)!
+    for (const [x, y, width, height] of [[200, 60, 900, 600], [256, 72, 832, 612]]) {
+      const found = findFrame(crop(full, x, y, width, height))!
+      expect(Math.abs(found.x + x - frame.x)).toBeLessThan(1)
+      expect(Math.abs(found.y + y - frame.y)).toBeLessThan(1)
+      expect(Math.abs(found.pitch - frame.pitch)).toBeLessThan(0.02)
+    }
+    const whole = importScreenshot(crop(full, 200, 60, 900, 600))
+    if (!('grid' in whole)) throw new Error('not imported')
+    let same = 0
+    for (let i = 0; i < grid.levels.length; i++) if (whole.grid.levels[i] === grid.levels[i] && whole.grid.water[i] === grid.water[i]) same++
+    expect(same).toBeGreaterThan(grid.levels.length * 0.99)
   })
 
   it('finds the river mouths', () => {

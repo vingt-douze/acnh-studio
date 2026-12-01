@@ -1033,7 +1033,7 @@ function addInclines(grid: Grid, ramps: Ramp[]): void {
 }
 
 /**
- * Rebuilds an island from a game map screenshot (Nook Phone, full screen, 16:9). The map shows no waterfall and no
+ * Rebuilds an island from a game map screenshot (Nook Phone, full screen), whole or cropped. The map shows no waterfall and no
  * tree: every path becomes dirt, every bridge log, every incline natural. A known frame also accepts the saved crop.
  */
 export function importScreenshot(picture: Picture, frame = findFrame(picture)): ImportResult {

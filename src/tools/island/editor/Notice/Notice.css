@@ -35,3 +35,28 @@
     animation: none;
   }
 }
+
+/* On a phone the menu sheet covers the bottom: the bubble opens under the top pills. */
+@media (max-width: 600px) {
+  .notice-area {
+    top: calc(62px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+
+  .notice {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* In landscape, the bubble opens at the top, in the middle of the map. */
+@media (max-height: 500px) and (min-width: 601px) {
+  .notice-area {
+    top: 8px;
+    bottom: auto;
+    left: calc(50% + 124px);
+  }
+
+  .notice {
+    max-width: min(360px, calc(100vw - 520px));
+  }
+}

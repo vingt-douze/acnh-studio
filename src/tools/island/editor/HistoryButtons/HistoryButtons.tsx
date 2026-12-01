@@ -15,7 +15,7 @@ type Props = {
 export function HistoryButtons({ opening, canUndo, canRedo, onUndo, onRedo }: Props) {
   const { t } = useTranslation()
   return (
-    <div className="pill history">
+    <div className="pill history" data-map-panel>
       {opening && <BubbleDrops />}
       <button type="button" className="pill-button" aria-label={t('common.undo')} disabled={!canUndo} onClick={onUndo}>
         <svg className="pill-icon" viewBox="0 0 24 24" aria-hidden="true">

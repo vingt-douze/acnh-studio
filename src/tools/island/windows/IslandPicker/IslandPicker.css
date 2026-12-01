@@ -291,3 +291,34 @@
 .island-create:hover {
   background: var(--cream-dark);
 }
+
+/* In portrait, the button is in the top bar: the list is a sheet under the bar. */
+@media (max-width: 600px) {
+  .island-list {
+    inset: calc(60px + env(safe-area-inset-top)) 8px auto;
+    position-area: none;
+    width: auto;
+    margin: 0;
+    transform-origin: 50% 0;
+  }
+
+  .island-list::before {
+    display: none;
+  }
+
+  /* Its long tip would pass the left edge: it starts at the button. */
+  .island-button > .tip {
+    left: 0;
+    transform: scale(0.85);
+    transform-origin: calc(var(--bar-button) / 2) 0;
+  }
+
+  .island-button:is(:hover, :active):not(:disabled) > .tip {
+    transform: none;
+  }
+
+  .island-button > .tip::after {
+    left: calc(var(--bar-button) / 2 - 9px);
+    transform: none;
+  }
+}

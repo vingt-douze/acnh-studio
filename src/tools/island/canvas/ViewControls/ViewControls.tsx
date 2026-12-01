@@ -24,7 +24,7 @@ type Props = {
 export function ViewControls({ opening, islands, minimap, lines, onToggleLines, mode, onToggleMode, overlay, onToggleOverlay, onZoomIn, onZoomOut, onFit }: Props) {
   const { t } = useTranslation()
   return (
-    <div className="view-dock">
+    <div className="view-dock" data-map-panel>
       {minimap && <div className="pill minimap-pill">{minimap}{opening && <BubbleDrops />}</div>}
       <div className="pill view-controls">
         {opening && <BubbleDrops />}
@@ -84,7 +84,7 @@ export function ViewControls({ opening, islands, minimap, lines, onToggleLines, 
           <Tip label={t('view.acres')} shortcut="P" />
         </button>
         <span className="pill-divider" aria-hidden="true" />
-        <button type="button" className="pill-button" aria-label={t('view.zoomOut')} onClick={onZoomOut}>
+        <button type="button" className="pill-button zoom-button" aria-label={t('view.zoomOut')} onClick={onZoomOut}>
           <svg className="pill-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14" />
           </svg>
@@ -96,7 +96,7 @@ export function ViewControls({ opening, islands, minimap, lines, onToggleLines, 
           </svg>
           <Tip label={t('view.fit')} shortcut="0" />
         </button>
-        <button type="button" className="pill-button" aria-label={t('view.zoomIn')} onClick={onZoomIn}>
+        <button type="button" className="pill-button zoom-button" aria-label={t('view.zoomIn')} onClick={onZoomIn}>
           <svg className="pill-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M12 5v14" />
           </svg>

@@ -8,3 +8,74 @@
 .editor-controls > button:first-of-type > .tip {
   left: 0;
 }
+
+/* In portrait, the 2 buttons are tabs (CategoryPicker) at the left end of the menu's tab row (EditorMenu), over the
+   toggle. 28px: the menu's top padding. */
+@media (max-width: 600px) {
+  .editor-controls {
+    z-index: 1;
+    position-anchor: --menu;
+    top: calc(anchor(top) + 28px);
+    bottom: auto;
+    left: calc(anchor(left) + 12px);
+    gap: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .editor-controls .pill-button {
+    width: var(--sheet-tab);
+    height: var(--sheet-tab);
+    color: var(--category-color);
+    background: var(--category-bg);
+  }
+
+  .editor-controls .pill-button + .pill-button {
+    margin-left: calc(var(--sheet-tab) * -0.25);
+  }
+
+  .editor-controls .pill-button:hover:not(:disabled) {
+    color: var(--brand);
+    background: var(--category-bg);
+  }
+
+  .editor-controls > button:first-of-type > .tip {
+    transform-origin: calc(var(--sheet-tab) / 2) 100%;
+  }
+
+  .editor-controls > button:first-of-type > .tip::after {
+    left: calc(var(--sheet-tab) / 2 - 9px);
+  }
+}
+
+/* In landscape, the 2 pills make 1 bar with the history pill (HistoryButtons), which draws the background. 96px: the
+   2 history buttons, the gap between them and the right padding. */
+@media (max-height: 500px) and (min-width: 601px) {
+  .editor-controls {
+    z-index: 1;
+    top: 8px;
+    right: calc(104px + env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    background: none;
+    box-shadow: none;
+    --map-edge: right;
+  }
+
+  .editor-controls .tip {
+    top: calc(100% + 12px);
+    bottom: auto;
+    transform-origin: 50% 0;
+  }
+
+  .editor-controls > button:first-of-type > .tip {
+    transform-origin: 22px 0;
+  }
+
+  .editor-controls .tip::after {
+    top: auto;
+    bottom: calc(100% - 1px);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+}

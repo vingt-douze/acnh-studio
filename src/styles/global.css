@@ -100,11 +100,29 @@ button:focus-visible {
   border-radius: 7px;
 }
 
-/* The delay is on the hover state only, so the bubble waits to open but closes at once. */
-button:hover:not(:disabled) > .tip {
-  opacity: 1;
-  transform: translateX(-50%);
-  transition-delay: 400ms;
+/* The delay is on the open state only, so the bubble waits to open but closes at once. A touch screen keeps :hover on
+   the last tapped button, so there the bubble opens on a long press instead. */
+@media (hover: hover) {
+  button:hover:not(:disabled) > .tip {
+    opacity: 1;
+    transform: translateX(-50%);
+    transition-delay: 400ms;
+  }
+}
+
+@media (hover: none) {
+  /* The long press is for the bubble, not for the image menu or a text selection. */
+  button {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button:active:not(:disabled) > .tip {
+    opacity: 1;
+    transform: translateX(-50%);
+    transition-delay: 400ms;
+  }
 }
 
 .message {

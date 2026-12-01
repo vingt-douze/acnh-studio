@@ -84,3 +84,24 @@
 .guide-bar .guide-finish:hover {
   background: color-mix(in srgb, var(--accent), black 15%);
 }
+
+/* On a phone, under the top pills and across the window. */
+@media (max-width: 600px) {
+  .guide-bar {
+    top: calc(62px + env(safe-area-inset-top));
+    right: 8px;
+    left: 8px;
+    transform: none;
+  }
+}
+
+/* In landscape, across the top of the map, beside the menu column and left of the undo pill. */
+@media (max-height: 500px) and (min-width: 601px) {
+  .guide-bar {
+    top: 8px;
+    right: calc(124px + env(safe-area-inset-right));
+    left: 248px;
+    left: calc(anchor(--menu right, 240px) + 8px);
+    transform: none;
+  }
+}

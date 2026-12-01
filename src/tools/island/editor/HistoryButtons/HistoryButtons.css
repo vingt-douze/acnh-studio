@@ -19,3 +19,27 @@
   bottom: calc(100% - 1px);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
+
+@media (max-width: 600px) {
+  .history {
+    z-index: 1;
+    top: calc(8px + env(safe-area-inset-top));
+    right: calc(50% - var(--bar-width) / 2);
+    gap: var(--bar-gap);
+    padding: 3px var(--bar-gap);
+    background: none;
+    box-shadow: none;
+    --map-edge: top;
+  }
+}
+
+/* In landscape, the map is short: the pill takes from its width, not its height. It holds the settings and help
+   buttons (EditorControls) on its left: 2 buttons and their gaps. */
+@media (max-height: 500px) and (min-width: 601px) {
+  .history {
+    top: 8px;
+    padding-left: 100px;
+    right: calc(8px + env(safe-area-inset-right));
+    --map-edge: right;
+  }
+}

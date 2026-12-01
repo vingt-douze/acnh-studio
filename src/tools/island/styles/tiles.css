@@ -142,7 +142,7 @@
   transform-origin: 34px 100%;
 }
 
-.tile-grid > :nth-child(3n + 1):hover > .tip {
+.tile-grid > :nth-child(3n + 1):is(:hover, :active) > .tip {
   transform: none;
 }
 

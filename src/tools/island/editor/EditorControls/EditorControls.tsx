@@ -7,7 +7,7 @@ import './EditorControls.css'
 export function EditorControls({ opening, onSettings, onHelp }: { opening: boolean; onSettings: () => void; onHelp: () => void }) {
   const { t } = useTranslation()
   return (
-    <div className="pill editor-controls">
+    <div className="pill editor-controls" data-map-panel>
       {opening && <BubbleDrops />}
       <button type="button" className="pill-button" aria-label={t('common.settings')} aria-haspopup="dialog" onClick={onSettings}>
         <svg className="pill-icon" viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: 2 }}>

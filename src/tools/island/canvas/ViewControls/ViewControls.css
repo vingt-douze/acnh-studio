@@ -19,3 +19,53 @@
 .minimap-pill {
   border-radius: 26px;
 }
+
+/* On a phone, two fingers zoom: the minimap and the zoom buttons go. */
+@media (max-width: 600px), (max-height: 500px) {
+  .view-dock {
+    --map-edge: bottom;
+  }
+
+  .view-dock .minimap-pill,
+  .view-dock .zoom-button {
+    display: none;
+  }
+}
+
+/* In portrait, the dock is the bar along the top edge (--bar-width: pill.css). The history pill sits over its right
+   end (HistoryButtons), so the 2 pills look like 1. */
+@media (max-width: 600px) {
+  .view-dock {
+    top: calc(8px + env(safe-area-inset-top));
+    right: auto;
+    bottom: auto;
+    left: calc(50% - var(--bar-width) / 2);
+    box-sizing: border-box;
+    width: var(--bar-width);
+    flex-direction: row;
+    padding: 3px var(--bar-gap);
+    background: var(--cream);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgb(94 78 40 / 0.1);
+    pointer-events: auto;
+    --map-edge: top;
+  }
+
+  .view-dock > .view-controls {
+    gap: var(--bar-gap);
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .view-dock .pill-divider {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) and (min-width: 601px) {
+  .view-dock {
+    right: calc(8px + env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}

@@ -119,6 +119,8 @@ export const en = {
     building: 'Building tools',
     planting: 'Planting tools',
     infrastructure: 'Infrastructure tools',
+    show: 'Show tools',
+    hide: 'Hide tools',
   },
   brush: {
     sizeShape: 'Brush size and shape',

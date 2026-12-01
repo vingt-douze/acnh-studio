@@ -25,8 +25,8 @@
   transform-origin: 22px 100%;
 }
 
-:is(.view-controls, .history) > button:last-of-type:hover:not(:disabled) > .tip,
-.editor-controls > button:first-of-type:hover:not(:disabled) > .tip {
+:is(.view-controls, .history) > button:last-of-type:is(:hover, :active):not(:disabled) > .tip,
+.editor-controls > button:first-of-type:is(:hover, :active):not(:disabled) > .tip {
   transform: none;
 }
 
@@ -79,4 +79,63 @@
   margin: 0 4px;
   background: var(--cream-deep);
   border-radius: 1px;
+}
+
+/* In portrait, the view and history pills make 1 bar of 8 buttons across the window, 8px from each edge. A button keeps
+   its desktop size against a tab (44px for a 52px tab), and the space left goes in equal gaps between the buttons and
+   at the 2 ends. */
+@media (max-width: 600px) {
+  :root {
+    --bar-button: calc(var(--sheet-tab) * 44 / 52);
+    --bar-width: calc(100vw - 16px);
+    --bar-gap: calc((var(--bar-width) - 8 * var(--bar-button)) / 9);
+    /* The circles of the menu's tab row (EditorMenu): 2 settings buttons, 5 tabs and the toggle, which overlap by a
+       quarter in a group. 52px: the 2 margins of 8px, the menu padding and 2 gaps of 6px. */
+    --sheet-tab: min(54px, (100vw - 52px) / 6.75);
+  }
+
+  /* The icons keep their desktop sizes against a 52px tab: 32px for a tab, 24px for a pill. */
+  :is(.view-dock, .history, .editor-controls) .pill-icon {
+    width: calc(var(--sheet-tab) * 24 / 52);
+    height: calc(var(--sheet-tab) * 24 / 52);
+  }
+
+  .pill {
+    gap: 0;
+  }
+
+  .pill-button {
+    width: var(--bar-button);
+    height: var(--bar-button);
+  }
+
+  .view-controls .tip {
+    top: calc(100% + 12px);
+    bottom: auto;
+    transform-origin: 50% 0;
+  }
+
+  /* The undo button is near the window edge too. */
+  :is(.view-controls > button:last-of-type, .history > button) > .tip {
+    left: auto;
+    right: 0;
+    transform: scale(0.85);
+    transform-origin: calc(100% - var(--bar-button) / 2) 0;
+  }
+
+  .history > button:is(:hover, :active):not(:disabled) > .tip {
+    transform: none;
+  }
+
+  :is(.view-controls > button:last-of-type, .history > button) > .tip::after {
+    left: auto;
+    right: calc(var(--bar-button) / 2 - 9px);
+    transform: none;
+  }
+
+  .view-controls .tip::after {
+    top: auto;
+    bottom: calc(100% - 1px);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
 }

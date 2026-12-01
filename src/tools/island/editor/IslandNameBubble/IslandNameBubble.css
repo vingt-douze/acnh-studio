@@ -59,3 +59,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* In portrait, the button is in the top bar: the bubble opens below it. */
+@media (max-width: 600px) {
+  .island-name-bubble {
+    position-area: bottom;
+    margin: 12px 0 0;
+    transform-origin: 50% -10px;
+  }
+
+  .island-name-bubble::before {
+    top: auto;
+    bottom: calc(100% - 1px);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+}

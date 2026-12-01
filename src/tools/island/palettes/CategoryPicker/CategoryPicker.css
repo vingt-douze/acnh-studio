@@ -23,6 +23,15 @@
   pointer-events: none;
 }
 
+/* A long name stays over the tab row: at an end of the row, it moves in until it lines up with the outer tab's edge. */
+.category-tab:first-child .category-label {
+  transform: translateX(max(-50%, -26px));
+}
+
+.category-tab:last-child .category-label {
+  transform: translateX(min(-50%, 26px - 100%));
+}
+
 .category-tab {
   display: grid;
   place-items: center;
@@ -82,7 +91,14 @@
   transform: translateY(-2px);
 }
 
-.category-tab:hover > .tip,
+@media (hover: hover) {
+  .category-tab:hover > .tip {
+    opacity: 1;
+    transform: translateX(-50%);
+    transition-delay: 400ms;
+  }
+}
+
 .category-tab:focus-visible > .tip {
   opacity: 1;
   transform: translateX(-50%);
@@ -99,10 +115,44 @@
   transform-origin: 26px 100%;
 }
 
-.category-tab:first-child:is(:hover, :focus-visible) > .tip {
+.category-tab:first-child:is(:hover, :active, :focus-visible) > .tip {
   transform: none;
 }
 
 .category-tab:first-child .tip::after {
   left: 26px;
+}
+
+/* In portrait, the panel shows the tab name across its top edge (EditorMenu), and the row also holds the settings
+   pill and the toggle. */
+@media (max-width: 600px) {
+  .category-tabs {
+    padding-top: 0;
+  }
+
+  .category-label {
+    display: none;
+  }
+
+  .category-tab {
+    width: var(--sheet-tab);
+    height: var(--sheet-tab);
+  }
+
+  .category-tab + .category-tab {
+    margin-left: calc(var(--sheet-tab) * -0.25);
+  }
+
+  .category-icon {
+    width: calc(var(--sheet-tab) * 32 / 52);
+    height: calc(var(--sheet-tab) * 32 / 52);
+  }
+
+  .category-tab:first-child .tip {
+    transform-origin: calc(var(--sheet-tab) / 2) 100%;
+  }
+
+  .category-tab:first-child .tip::after {
+    left: calc(var(--sheet-tab) / 2);
+  }
 }

@@ -87,11 +87,14 @@ const MAX_CELL_SIZE = 128
 // Leaves the top and bottom pills clear: 52 px at 16 px from the edge, plus a gap.
 const FIT_MARGIN_X = 24
 const FIT_MARGIN_Y = 76
+const PHONE_FIT_MARGIN = 12
 const ZOOM_SPEED = 0.01
 const ZOOM_STEP = 1.5
 // A mouse notch sends about 100 px. Without a cap, one notch zooms ×2.7.
 const WHEEL_ZOOM_MAX = 1.2
 const LINE_HEIGHT = 16
+// A finger that moves less than this is still a tap.
+const TOUCH_SLOP = 8
 
 export type View = { cellSize: number; x: number; y: number }
 
@@ -129,6 +132,8 @@ type Props = {
   wheelZoomModifier: WheelZoomModifier
   onStrokeStart: () => void
   onStrokeEnd: () => void
+  // The stroke ends without a history step: the island goes back to how it was at its start.
+  onStrokeCancel: () => void
   onSelectionChange: (selected: boolean) => void
   onRefuse: (message: string) => void
   // Called after the frame that shows it.
@@ -136,15 +141,62 @@ type Props = {
   onGuidePick: (target: GuideTarget) => void
 }
 
-function fitView(grid: Grid, width: number, height: number): View {
+function mapPanels() {
+  return document.querySelectorAll<HTMLElement>('[data-map-panel]')
+}
+
+// On a phone, the panels hold the edges of the window, and the map fits between them. The CSS of each panel says
+// which edge it holds (--map-edge); without one, the desktop panels float over the map.
+function fitArea(width: number, height: number, panels: Iterable<HTMLElement>) {
+  const area = { left: 0, top: 0, right: width, bottom: height }
+  let held = false
+  // offset* and not getBoundingClientRect: the opening bubble scales the panels.
+  for (const panel of panels) {
+    const edge = getComputedStyle(panel).getPropertyValue('--map-edge').trim()
+    if (edge === 'top') area.top = Math.max(area.top, panel.offsetTop + panel.offsetHeight)
+    else if (edge === 'bottom') area.bottom = Math.min(area.bottom, panel.offsetTop)
+    else if (edge === 'left') area.left = Math.max(area.left, panel.offsetLeft + panel.offsetWidth)
+    else if (edge === 'right') area.right = Math.min(area.right, panel.offsetLeft)
+    else continue
+    held = true
+  }
+  if (!held) return { left: FIT_MARGIN_X, top: FIT_MARGIN_Y, right: width - FIT_MARGIN_X, bottom: height - FIT_MARGIN_Y }
+  return { left: area.left + PHONE_FIT_MARGIN, top: area.top + PHONE_FIT_MARGIN, right: area.right - PHONE_FIT_MARGIN, bottom: area.bottom - PHONE_FIT_MARGIN }
+}
+
+type Area = ReturnType<typeof fitArea>
+
+// A small phone fits the map under MIN_CELL_SIZE: the zoom can then go out to the fit, not past it.
+function minCellSize(grid: Grid, area: Area) {
+  return Math.min(MIN_CELL_SIZE, fitInArea(grid, area).cellSize)
+}
+
+function fitView(grid: Grid, width: number, height: number, panels: Iterable<HTMLElement> = mapPanels()): View {
+  return fitInArea(grid, fitArea(width, height, panels))
+}
+
+function fitInArea(grid: Grid, area: Area): View {
   const cellSize = Math.min(
-    (width - 2 * FIT_MARGIN_X) / (grid.width + 2 * MAP_MARGIN),
-    (height - 2 * FIT_MARGIN_Y) / (grid.height + MAP_MARGIN),
+    (area.right - area.left) / (grid.width + 2 * MAP_MARGIN),
+    (area.bottom - area.top) / (grid.height + MAP_MARGIN),
   )
   return {
     cellSize,
-    x: (width - grid.width * cellSize) / 2,
-    y: (height - (grid.height + MAP_MARGIN) * cellSize) / 2,
+    x: (area.left + area.right - grid.width * cellSize) / 2,
+    y: (area.top + area.bottom - (grid.height + MAP_MARGIN) * cellSize) / 2,
+  }
+}
+
+// When the window changes size, as when the phone turns, the place at the centre of the map area stays at its centre,
+// and the zoom changes like the fit, so about the same place shows.
+function keepView(grid: Grid, view: View, from: Area, to: Area): View {
+  const k = fitInArea(grid, to).cellSize / fitInArea(grid, from).cellSize
+  const cellSize = Math.min(MAX_CELL_SIZE, Math.max(minCellSize(grid, to), view.cellSize * k))
+  const scale = cellSize / view.cellSize
+  return {
+    cellSize,
+    x: (to.left + to.right) / 2 - ((from.left + from.right) / 2 - view.x) * scale,
+    y: (to.top + to.bottom) / 2 - ((from.top + from.bottom) / 2 - view.y) * scale,
   }
 }
 
@@ -162,7 +214,7 @@ function blockPageZoom(e: WheelEvent) {
   if (e.ctrlKey || e.metaKey) e.preventDefault()
 }
 
-export function IslandCanvas({ ref, initialView, grid, level, category, floor, building, tree, variety, coastTemplate, infra, tool, brush, lines, mode, overlay, margins, free, wheelZoomModifier, onStrokeStart, onStrokeEnd, onSelectionChange, onRefuse, onViewChange, onGuidePick }: Props) {
+export function IslandCanvas({ ref, initialView, grid, level, category, floor, building, tree, variety, coastTemplate, infra, tool, brush, lines, mode, overlay, margins, free, wheelZoomModifier, onStrokeStart, onStrokeEnd, onStrokeCancel, onSelectionChange, onRefuse, onViewChange, onGuidePick }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const seaRef = useRef<HTMLCanvasElement>(null)
   const hover = useRef<[number, number] | null>(null)
@@ -175,6 +227,11 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   const preview = useRef<{ from: [number, number]; to: [number, number]; grid: Grid } | null>(null)
   const pan = useRef<[number, number] | null>(null)
   const [panning, setPanning] = useState(false)
+  // One finger draws, two pan and zoom. The first finger acts once it moves or lifts, so a second finger can still make it a gesture.
+  const touches = useRef(new Map<number, Point>())
+  const pendingTouch = useRef<React.PointerEvent<HTMLCanvasElement> | null>(null)
+  const pinch = useRef<{ centre: Point; distance: number } | null>(null)
+  const placing = useRef(false)
   const drag = useRef<{ index: number; from: [number, number]; offset: [number, number] } | null>(null)
   const selection = useRef<Selection>([])
   const marquee = useRef<{ from: Point; to: Point } | null>(null)
@@ -197,7 +254,9 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   const guideHover = useRef<CoastSlot | undefined>(undefined)
   const [guideCursor, setGuideCursor] = useState(false)
   const [size, setSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
-  const view = useRef<View>(initialView ?? fitView(grid, size.width, size.height))
+  // The panels are not in the page yet: the mount effect fits the map again.
+  const view = useRef<View>(initialView ?? fitView(grid, size.width, size.height, []))
+  const area = useRef<Area | null>(null)
   const reportedView = useRef<{ view: View; size: typeof size } | null>(null)
   const frame = useRef(0)
   const latestRedraw = useRef(() => {})
@@ -506,7 +565,8 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
 
   function zoomAt(cx: number, cy: number, factor: number) {
     const v = view.current
-    const cellSize = Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, v.cellSize * factor))
+    const min = area.current ? minCellSize(grid, area.current) : MIN_CELL_SIZE
+    const cellSize = Math.min(MAX_CELL_SIZE, Math.max(min, v.cellSize * factor))
     const k = cellSize / v.cellSize
     view.current = { cellSize, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k }
   }
@@ -572,8 +632,12 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   })
 
   // The first drawing comes before the first paint: a new island never shows the empty sea.
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, at mount
-  useLayoutEffect(() => redraw(), [])
+  // The panels are in the page now, so the phone fit can measure them.
+  useLayoutEffect(() => {
+    if (!initialView) view.current = fitView(grid, size.width, size.height)
+    redraw()
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, at mount
+  }, [])
 
   useEffect(
     () => () => {
@@ -602,15 +666,27 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     Promise.all([loadBuildingArt(), loadBridgeArt(), loadInclineArt(), loadTreeArt()]).then(() => setArtLoaded(true))
   }, [])
 
+  // A folded or unfolded sheet only changes the area: the view stays. The resize event comes before the observer.
   useEffect(() => {
-    const onResize = () => setSize({ width: window.innerWidth, height: window.innerHeight })
+    const measure = () => fitArea(window.innerWidth, window.innerHeight, mapPanels())
+    const panels = new ResizeObserver(() => {
+      area.current = measure()
+    })
+    for (const panel of mapPanels()) panels.observe(panel)
+    const onResize = () => {
+      const to = measure()
+      if (area.current) view.current = keepView(grid, view.current, area.current, to)
+      area.current = to
+      setSize({ width: window.innerWidth, height: window.innerHeight })
+    }
     window.addEventListener('resize', onResize)
     window.addEventListener('wheel', blockPageZoom, { passive: false })
     return () => {
+      panels.disconnect()
       window.removeEventListener('resize', onResize)
       window.removeEventListener('wheel', blockPageZoom)
     }
-  }, [])
+  }, [grid])
 
   useEffect(() => {
     function handleShift(e: KeyboardEvent) {
@@ -673,7 +749,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     lastStamp.current = cell
   }
 
-  function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+  function startPointer(e: React.PointerEvent<HTMLCanvasElement>) {
     if (e.button === 1) {
       e.currentTarget.setPointerCapture(e.pointerId)
       pan.current = [view.current.x - e.clientX, view.current.y - e.clientY]
@@ -686,7 +762,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       onGuidePick(guideTarget(slot))
       return
     }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    if (e.pointerType !== 'touch') canvasRef.current?.setPointerCapture(e.pointerId)
     const [px, py] = pointerCell(e)
     const at = pointerPosition(e)
     const index = unlockedBuildingAt(px, py)
@@ -737,7 +813,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     if (category === 'buildings') {
       onStrokeStart()
       const refusal = placeBuilding(grid, building, ...cellAt(e), free)
-      onStrokeEnd()
+      endPlacement(e)
       if (refusal) onRefuse(buildingRefusalMessage(refusal, building))
       updateHover(e)
       requestRedraw()
@@ -746,7 +822,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     if (category === 'trees') {
       onStrokeStart()
       const refusal = placeTree(grid, tree, px, py, variety, free)
-      onStrokeEnd()
+      endPlacement(e)
       if (refusal) onRefuse(treeRefusalMessage(refusal))
       updateHover(e)
       requestRedraw()
@@ -756,7 +832,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       if (!free) return
       onStrokeStart()
       const refusal = placeCoastTemplate(grid, coastTemplateNear(grid, coastTemplate, px, py))
-      onStrokeEnd()
+      endPlacement(e)
       if (refusal) onRefuse(pieceRefusalMessage(refusal))
       requestRedraw()
       return
@@ -767,7 +843,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
         onStrokeStart()
         if (target.kind === 'bridge') placeBridge(grid, target.value, free)
         else placeIncline(grid, target.value, free)
-        onStrokeEnd()
+        endPlacement(e)
       } else {
         const refusal = newInfraRefusal(grid, target, free)
         if (refusal) onRefuse(infraRefusalMessage(refusal, target.kind))
@@ -782,7 +858,13 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     requestRedraw()
   }
 
-  function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+  // A second finger can still cancel a placement by touch, so it is recorded when the finger lifts.
+  function endPlacement(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType === 'touch') placing.current = true
+    else onStrokeEnd()
+  }
+
+  function movePointer(e: React.PointerEvent<HTMLCanvasElement>) {
     if (pan.current) {
       view.current = { ...view.current, x: e.clientX + pan.current[0], y: e.clientY + pan.current[1] }
       requestRedraw()
@@ -859,7 +941,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     requestRedraw()
   }
 
-  function handlePointerUp(e: React.PointerEvent<HTMLCanvasElement>) {
+  function endPointer(e: React.PointerEvent<HTMLCanvasElement>) {
     if (pan.current) {
       pan.current = null
       setPanning(false)
@@ -923,20 +1005,107 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       requestRedraw()
       return
     }
+    if (placing.current) {
+      placing.current = false
+      onStrokeEnd()
+      return
+    }
     if (!lastStamp.current) return
     lastPoint.current = lastStamp.current
     lastStamp.current = null
     onStrokeEnd()
   }
 
-  function handlePointerCancel(e: React.PointerEvent<HTMLCanvasElement>) {
+  function cancelPointer(e: React.PointerEvent<HTMLCanvasElement>) {
     if (drag.current) moveBuilding(grid, drag.current.index, ...drag.current.from)
     if (infraDrag.current) infraDrag.current.valid = false
     if (groupDrag.current) {
       Object.assign(grid, groupDrag.current.lists)
       selection.current = groupDrag.current.selection
     }
-    handlePointerUp(e)
+    endPointer(e)
+  }
+
+  function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType !== 'touch') return startPointer(e)
+    touches.current.set(e.pointerId, [e.clientX, e.clientY])
+    if (touches.current.size === 1) {
+      pendingTouch.current = e
+      return
+    }
+    pendingTouch.current = null
+    abandonTouchAction()
+    pinch.current = pinchState()
+    requestRedraw()
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType !== 'touch') return movePointer(e)
+    if (!touches.current.has(e.pointerId)) return
+    touches.current.set(e.pointerId, [e.clientX, e.clientY])
+    if (pinch.current) return movePinch()
+    const pending = pendingTouch.current
+    if (pending) {
+      if (Math.hypot(e.clientX - pending.clientX, e.clientY - pending.clientY) < TOUCH_SLOP) return
+      pendingTouch.current = null
+      startPointer(pending)
+    }
+    movePointer(e)
+  }
+
+  function handlePointerUp(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType !== 'touch') return endPointer(e)
+    if (!touches.current.delete(e.pointerId)) return
+    if (pinch.current) {
+      pinch.current = touches.current.size ? pinchState() : null
+      return
+    }
+    const pending = pendingTouch.current
+    pendingTouch.current = null
+    if (pending) startPointer(pending)
+    endPointer(e)
+  }
+
+  function handlePointerCancel(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType !== 'touch') return cancelPointer(e)
+    if (!touches.current.delete(e.pointerId)) return
+    pendingTouch.current = null
+    if (pinch.current) pinch.current = touches.current.size ? pinchState() : null
+    else cancelPointer(e)
+  }
+
+  // A second finger on the map undoes what the first finger started.
+  function abandonTouchAction() {
+    const started = drag.current || infraDrag.current || groupDrag.current || lastStamp.current || placing.current
+    const selecting = started || marquee.current
+    drag.current = null
+    infraDrag.current = null
+    groupDrag.current = null
+    marquee.current = null
+    lastStamp.current = null
+    placing.current = false
+    setBuildingCursor(null)
+    if (started) onStrokeCancel()
+    if (!selecting) return
+    selection.current = []
+    onSelectionChange(false)
+  }
+
+  // With one finger left, the distance is 0 and the map only pans.
+  function pinchState(): { centre: Point; distance: number } {
+    const [a, b = a] = touches.current.values()
+    return { centre: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], distance: Math.hypot(a[0] - b[0], a[1] - b[1]) }
+  }
+
+  function movePinch() {
+    const from = pinch.current
+    if (!from) return
+    const to = pinchState()
+    const v = view.current
+    view.current = { ...v, x: v.x + to.centre[0] - from.centre[0], y: v.y + to.centre[1] - from.centre[1] }
+    if (from.distance && to.distance) zoomAt(...to.centre, to.distance / from.distance)
+    pinch.current = to
+    requestRedraw()
   }
 
   function dragGroupAt(index: number, at: Point, cell: [number, number]): boolean {

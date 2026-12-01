@@ -133,3 +133,224 @@
   font-size: 13px;
   color: var(--danger);
 }
+
+.menu-toggle,
+.menu-title {
+  display: none;
+}
+
+/* Phone in portrait: the menu is a sheet along the bottom edge. --map-edge tells fitArea (IslandCanvas) which edge a
+   panel holds. With viewport-fit=cover (index.html), the map goes under the notch and the home bar, and the phone
+   panels keep clear of them with env(safe-area-inset-*). */
+@media (max-width: 600px) {
+  .menu,
+  .menu-terrain:has(.coast-gallery) {
+    top: auto;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 8px;
+    width: auto;
+    max-height: 46dvh;
+    gap: 10px;
+    /* Room for the name tag across the top edge. */
+    padding: 28px 12px 12px;
+    border-radius: 32px;
+    anchor-name: --menu;
+    --map-edge: bottom;
+  }
+
+  /* Not across: the hidden tips stick out of the panel. */
+  .menu .category-panel {
+    min-height: 0;
+    overflow: hidden auto;
+  }
+
+  /* The tool pill stays when the sheet folds. */
+  .menu.folded .category-panel {
+    position: absolute;
+  }
+
+  .menu.folded .category-panel > :not(.tool-section),
+  .menu.folded .save-error {
+    display: none;
+  }
+
+  .menu .tool-section {
+    bottom: calc(anchor(--menu top, 100%) + 8px);
+    left: anchor(--menu left, 0px);
+    flex-direction: column;
+  }
+
+  /* A column, above the sheet. "More" goes on top, so the ‹ › steps turn to point up and down, and the bubbles open on
+     the right. */
+  .menu .tool-section .tools {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .menu .tool-section .tool-divider {
+    width: 24px;
+    height: 1px;
+    margin: 2px 0;
+  }
+
+  /* 10px: room for the size badge under the current button. */
+  .menu .tool-section .brush-picker {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .menu .tool-section .brush-picker:has(.building-side) > .brush-size .icon {
+    rotate: -90deg;
+  }
+
+  .menu .tool-section :is(.tool, .brush-picker > .shape) > .tip {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + 12px);
+    transform: translateY(-50%) scale(0.85);
+    transform-origin: 0 50%;
+  }
+
+  .menu .tool-section :is(.tool, .brush-picker > .shape):is(:hover, :active):not(:disabled) > .tip {
+    transform: translateY(-50%);
+  }
+
+  .menu .tool-section :is(.tool, .brush-picker > .shape) > .tip::after {
+    top: 50%;
+    right: calc(100% - 1px);
+    left: auto;
+    width: 10px;
+    height: 18px;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+    transform: translateY(-50%);
+  }
+
+  .menu.folded {
+    cursor: pointer;
+  }
+
+  /* Taps go through to the toggle under it. */
+  .menu-title {
+    z-index: 4;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* The row holds the settings buttons at the left, the tabs, and the toggle at the right. The toggle looks like a tab,
+     and its tap area is the whole row under the tabs. 1.75 and 1: the settings buttons and the toggle. 38px: the space
+     around the row. */
+  .menu .category-tabs {
+    margin: 0 var(--sheet-tab) 0 calc(var(--sheet-tab) * 1.75);
+    pointer-events: none;
+  }
+
+  .menu .category-tab {
+    pointer-events: auto;
+  }
+
+  .menu-toggle {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    height: calc(var(--sheet-tab) + 38px);
+    padding: 0;
+    border-radius: 32px 32px 0 0;
+  }
+
+  .menu-toggle:active:not(:disabled) {
+    transform: none;
+  }
+
+  .menu-toggle:focus-visible {
+    outline: none;
+  }
+
+  .menu-toggle-circle {
+    position: absolute;
+    top: 28px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: var(--sheet-tab);
+    height: var(--sheet-tab);
+    color: var(--category-color);
+    background: var(--category-bg);
+    border-radius: 50%;
+    transition: scale 150ms;
+  }
+
+  .menu-toggle:active .menu-toggle-circle {
+    scale: 0.94;
+  }
+
+  .menu-toggle:focus-visible .menu-toggle-circle {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .menu-toggle .icon {
+    width: calc(var(--sheet-tab) * 32 / 52);
+    height: calc(var(--sheet-tab) * 32 / 52);
+    stroke-width: 3;
+  }
+
+  .menu.folded .menu-toggle .icon {
+    rotate: 180deg;
+  }
+}
+
+/* On a phone, the map needs the room more than the app title. The tools of the open tab float over the map in a pill,
+   out of the menu. While the opening bubble scales the menu (Editor), the menu holds the pill: the anchor() fallbacks
+   then give the same place. */
+@media (max-width: 600px), (max-height: 500px) {
+  .app-title {
+    display: none;
+  }
+
+  .menu .tool-section {
+    position: fixed;
+    gap: 4px;
+    padding: 4px;
+    background: var(--cream);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgb(94 78 40 / 0.1);
+    anchor-name: --tools;
+  }
+}
+
+/* Phone in landscape: the menu is a sidebar along the left edge, and its tools scroll. */
+@media (max-height: 500px) and (min-width: 601px) {
+  .menu,
+  .menu-terrain:has(.coast-gallery) {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(240px + env(safe-area-inset-left));
+    max-height: none;
+    gap: 10px;
+    padding: 8px 12px 0 calc(12px + env(safe-area-inset-left));
+    border-radius: 0;
+    anchor-name: --menu;
+    --map-edge: left;
+  }
+
+  /* Not across: the hidden tips stick out of the panel. The panel takes the menu's right padding, so the scrollbar
+     sits on the menu edge, and it scrolls down to the window edge. */
+  .menu .category-panel {
+    min-height: 0;
+    margin-right: -12px;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom)) 0;
+    overflow: hidden auto;
+  }
+
+  .menu .save-error {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .menu .tool-section {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: calc(anchor(--menu right, 100%) + 8px);
+  }
+}

@@ -119,6 +119,8 @@ export const fr = {
     building: 'Outils de construction',
     planting: 'Outils de plantation',
     infrastructure: 'Outils d’infrastructure',
+    show: 'Afficher les outils',
+    hide: 'Masquer les outils',
   },
   brush: {
     sizeShape: 'Taille et forme du pinceau',

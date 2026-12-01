@@ -177,3 +177,49 @@
   height: 40px;
   object-fit: contain;
 }
+
+/* On a phone, a sheet over the menu, across the window: no tail, and it grows from the bottom edge. */
+@media (max-width: 600px) {
+  .brush-shapes {
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom));
+    position-area: none;
+    width: auto;
+    max-height: 60dvh;
+    margin: 0;
+    padding: 20px 12px;
+    overflow-y: auto;
+    border-radius: 32px;
+    transform-origin: 50% 100%;
+  }
+
+  .brush-shapes::before {
+    display: none;
+  }
+
+  .brush-shapes:popover-open {
+    justify-content: center;
+  }
+
+  .choice-popover:popover-open {
+    align-items: center;
+  }
+}
+
+/* In landscape, the tool pill (EditorMenu) is at the bottom of the window: the bubble opens above it, on its left
+   edge. 76px: the pill, its 8px margin, the gap and the top margin. The first value is for browsers without anchor(). */
+@media (max-height: 500px) and (min-width: 601px) {
+  .brush-shapes {
+    inset: auto auto 68px 248px;
+    bottom: calc(anchor(--tools top, 60px) + 8px);
+    left: anchor(--tools left, 248px);
+    position-area: none;
+    max-height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+    margin: 0;
+    overflow-y: auto;
+    transform-origin: 0 100%;
+  }
+
+  .brush-shapes::before {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditorChoices } from '@/tools/island/editor/Editor/useEditorChoices'
 import type { Grid } from '@/tools/island/terrain/grid'
@@ -27,6 +28,8 @@ type Props = {
 
 export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props) {
   const { t } = useTranslation()
+  // Only the phone layout folds the panel away.
+  const [open, setOpen] = useState(true)
   const {
     level, category, terrainCategory, toolCategory, floor, setBuildingTile, house, building, tree, choice, coastTemplate,
     coastFilter, setCoastFilter, canErase, infra, setInfra, tool, brush, setBrush, view: { free }, selectCategory, selectLevel,
@@ -36,7 +39,12 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props)
     category === 'floor' || category === 'buildings' || category === 'infrastructure' || category === 'trees' ? category : 'terrain'
   const templates = category === 'coastTemplate'
   return (
-    <aside className={`menu${tab === 'terrain' ? ' menu-terrain' : ''}`}>
+    // Like an iOS sheet, a tap anywhere on the folded panel unfolds it, except on the tools, which float apart on a
+    // phone. The toggle covers the tab row, so a tap there off the tabs folds it again.
+    <aside className={`menu${tab === 'terrain' ? ' menu-terrain' : ''}${open ? '' : ' folded'}`} data-map-panel
+      onClick={(e) => {
+        if (!(e.target as Element).closest('.tool-section')) setOpen(true)
+      }}>
       <div className="app-title">
         <h1 className="name-tag app-name">
           Island Studio<span className={`pro-badge${free ? '' : ' beta-badge'}`}>{t(free ? 'settings.proBadge' : 'settings.betaBadge')}</span>
@@ -46,7 +54,22 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props)
           <Tip label={t('hub.allApps')} />
         </button>
       </div>
-      <CategoryPicker category={tab} onChange={(value) => selectCategory(value === 'terrain' ? terrainCategory : value)} />
+      {/* The phone layout shows the open tab's name here, not over the tab. */}
+      <span className="name-tag menu-title" aria-hidden="true">{t(`tabs.${tab}`)}</span>
+      <button type="button" className="menu-toggle" aria-label={t(open ? 'tools.hide' : 'tools.show')} aria-expanded={open} aria-controls="category-panel" onClick={(e) => {
+        e.stopPropagation()
+        setOpen(!open)
+      }}>
+        <span className="menu-toggle-circle">
+          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+      <CategoryPicker category={tab} onChange={(value) => {
+        setOpen(true)
+        selectCategory(value === 'terrain' ? terrainCategory : value)
+      }} />
       <div
         id="category-panel"
         className="category-panel"

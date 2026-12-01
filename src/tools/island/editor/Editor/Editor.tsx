@@ -139,6 +139,13 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
     save(grid)
   }
 
+  function handleStrokeCancel() {
+    if (!grid || !beforeStroke.current) return
+    restore(grid, beforeStroke.current)
+    beforeStroke.current = null
+    if (refreshPending.current) requestRefresh()
+  }
+
   function syncHistory() {
     const { undo, redo } = history.current
     setCanUndoRedo({ undo: undo.length > 0, redo: redo.length > 0 })
@@ -414,6 +421,7 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
         wheelZoomModifier={wheelZoomModifier}
         onStrokeStart={handleStrokeStart}
         onStrokeEnd={handleStrokeEnd}
+        onStrokeCancel={handleStrokeCancel}
         onSelectionChange={handleSelection}
         onRefuse={showNotice}
         onGuidePick={setGuidePick}

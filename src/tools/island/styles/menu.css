@@ -49,6 +49,11 @@
   border-block: 2px solid var(--cream-dark);
 }
 
+/* Above the category tabs (z-index 3), which the tips of the first row open over. */
+.tool-section button:is(:hover, :active) {
+  z-index: 4;
+}
+
 .tool-divider {
   width: 1px;
   height: 24px;

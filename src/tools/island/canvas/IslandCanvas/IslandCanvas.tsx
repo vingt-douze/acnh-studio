@@ -95,7 +95,7 @@ const WHEEL_ZOOM_MAX = 1.2
 const LINE_HEIGHT = 16
 // A finger that moves less than this is still a tap.
 const TOUCH_SLOP = 8
-const KEY_PAN_SPEED = 900
+const KEY_PAN_SPEED = 1400
 // Physical positions: WASD on QWERTY is ZQSD on AZERTY.
 const PAN_KEYS: Record<string, Point> = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] }
 

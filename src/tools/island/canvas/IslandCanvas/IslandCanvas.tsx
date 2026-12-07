@@ -720,7 +720,9 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
         const factor = Math.exp(-e.deltaY * unit * ZOOM_SPEED)
         zoomAt(e.clientX, e.clientY, Math.min(WHEEL_ZOOM_MAX, Math.max(1 / WHEEL_ZOOM_MAX, factor)))
       } else {
-        view.current = { ...v, x: v.x - e.deltaX * unit, y: v.y - e.deltaY * unit }
+        // Some browsers already send Shift+wheel as deltaX, others keep deltaY.
+        const [dx, dy] = e.shiftKey && !e.deltaX ? [e.deltaY, 0] : [e.deltaX, e.deltaY]
+        view.current = { ...v, x: v.x - dx * unit, y: v.y - dy * unit }
       }
       updateHover(e)
       requestRedraw()

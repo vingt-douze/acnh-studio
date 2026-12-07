@@ -95,6 +95,9 @@ const WHEEL_ZOOM_MAX = 1.2
 const LINE_HEIGHT = 16
 // A finger that moves less than this is still a tap.
 const TOUCH_SLOP = 8
+const KEY_PAN_SPEED = 900
+// Physical positions: WASD on QWERTY is ZQSD on AZERTY.
+const PAN_KEYS: Record<string, Point> = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] }
 
 export type View = { cellSize: number; x: number; y: number }
 
@@ -106,6 +109,8 @@ export type CanvasHandle = {
   clearSelection: () => void
   viewport: () => View
   centerOn: (x: number, y: number) => void
+  // Starts the pan of a held key. False for any other key.
+  holdPanKey: (code: string) => boolean
 }
 
 export type WheelZoomModifier = 'command' | 'option'
@@ -222,6 +227,11 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   const pointer = useRef<Point | null>(null)
   const lastStamp = useRef<[number, number] | null>(null)
   const lastPoint = useRef<[number, number] | null>(null)
+  // A right-button stroke erases with the brush.
+  const erasing = useRef(false)
+  const lastClient = useRef<{ clientX: number; clientY: number } | null>(null)
+  const panKeys = useRef(new Set<string>())
+  const keyPanFrame = useRef(0)
   const shiftDown = useRef(false)
   // Last Shift preview, kept while its line stays the same: computing it can take a whole frame.
   const preview = useRef<{ from: [number, number]; to: [number, number]; grid: Grid } | null>(null)
@@ -260,6 +270,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   const reportedView = useRef<{ view: View; size: typeof size } | null>(null)
   const frame = useRef(0)
   const latestRedraw = useRef(() => {})
+  const latestHover = useRef<(e: { clientX: number; clientY: number }) => void>(() => {})
   // The canvas does not wait for web fonts: draw the labels again once Nunito is loaded.
   const [, setFontLoaded] = useState(false)
   // Same for the building drawings.
@@ -563,6 +574,30 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     updateInfraHover()
   }
 
+  function keyPan(last: number) {
+    keyPanFrame.current = requestAnimationFrame((time) => {
+      if (!panKeys.current.size) {
+        keyPanFrame.current = 0
+        return
+      }
+      let [dx, dy] = [0, 0]
+      for (const code of panKeys.current) {
+        dx += PAN_KEYS[code][0]
+        dy += PAN_KEYS[code][1]
+      }
+      const length = Math.hypot(dx, dy)
+      if (length) {
+        // A frame after a pause in the browser does not jump.
+        const step = (KEY_PAN_SPEED * Math.min(50, Math.max(0, time - last))) / 1000 / length
+        const v = view.current
+        view.current = { ...v, x: v.x - dx * step, y: v.y - dy * step }
+        if (lastClient.current) latestHover.current(lastClient.current)
+        latestRedraw.current()
+      }
+      keyPan(time)
+    })
+  }
+
   function zoomAt(cx: number, cy: number, factor: number) {
     const v = view.current
     const min = area.current ? minCellSize(grid, area.current) : MIN_CELL_SIZE
@@ -591,6 +626,12 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     fit() {
       view.current = fitView(grid, size.width, size.height)
       requestRedraw()
+    },
+    holdPanKey(code) {
+      if (!PAN_KEYS[code]) return false
+      panKeys.current.add(code)
+      if (!keyPanFrame.current) keyPan(performance.now())
+      return true
     },
     deleteSelection() {
       if (busy() || pan.current) return false
@@ -623,6 +664,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   useEffect(() => {
     selection.current = selection.current.filter(shown)
     latestRedraw.current = redraw
+    latestHover.current = updateHover
     preview.current = null
     // R mirrors the pier under a still pointer: its origin follows the new type.
     if (category === 'buildings' && pointer.current) hover.current = buildingOrigin(grid, building, ...pointer.current)
@@ -643,9 +685,28 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     () => () => {
       cancelAnimationFrame(frame.current)
       frame.current = 0
+      cancelAnimationFrame(keyPanFrame.current)
+      keyPanFrame.current = 0
     },
     [],
   )
+
+  // macOS sends no keyup for a key released while ⌘ is down: releasing ⌘ stops every pan.
+  useEffect(() => {
+    function release(e: KeyboardEvent) {
+      if (e.key === 'Meta') panKeys.current.clear()
+      else panKeys.current.delete(e.code)
+    }
+    function releaseAll() {
+      panKeys.current.clear()
+    }
+    window.addEventListener('keyup', release)
+    window.addEventListener('blur', releaseAll)
+    return () => {
+      window.removeEventListener('keyup', release)
+      window.removeEventListener('blur', releaseAll)
+    }
+  }, [])
 
   // The waves move at the screen's frame rate: the land does not redraw for them.
   useEffect(() => {
@@ -732,16 +793,17 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   })
 
   function paintLine(target: Grid, [fromX, fromY]: [number, number], [x, y]: [number, number]) {
+    const active = erasing.current ? 'eraser' : tool
     for (const [cx, cy] of cellsOnLine(fromX, fromY, x, y)) {
-      if (tool === 'cursor') return
-      if (category === 'water') stampWater(target, cx, cy, brush, tool === 'brush')
+      if (active === 'cursor') return
+      if (category === 'water') stampWater(target, cx, cy, brush, active === 'brush')
       else if (category === 'rock' || category === 'sand') {
-        stampShore(target, cx, cy, brush, category === 'rock' ? 'rocks' : 'beach', tool === 'brush')
+        stampShore(target, cx, cy, brush, category === 'rock' ? 'rocks' : 'beach', active === 'brush')
       }
-      else if (category === 'tallRock') stampTallRock(target, cx, cy, brush, tool === 'brush')
-      else if (category === 'rockSlope') stampRockSlope(target, cx, cy, brush, tool === 'brush')
-      else if (category === 'floor') stampFloor(target, cx, cy, brush, tool === 'brush' ? floor : Floor.None)
-      else applyTool(target, cx, cy, tool, level, brush)
+      else if (category === 'tallRock') stampTallRock(target, cx, cy, brush, active === 'brush')
+      else if (category === 'rockSlope') stampRockSlope(target, cx, cy, brush, active === 'brush')
+      else if (category === 'floor') stampFloor(target, cx, cy, brush, active === 'brush' ? floor : Floor.None)
+      else applyTool(target, cx, cy, active, level, brush)
     }
   }
 
@@ -756,6 +818,12 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       e.currentTarget.setPointerCapture(e.pointerId)
       pan.current = [view.current.x - e.clientX, view.current.y - e.clientY]
       setPanning(true)
+      return
+    }
+    if (e.button === 2) {
+      if (!rightErases()) return
+      canvasRef.current?.setPointerCapture(e.pointerId)
+      startStroke(e, true)
       return
     }
     if (e.button !== 0) return
@@ -853,6 +921,16 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       requestRedraw()
       return
     }
+    startStroke(e, false)
+  }
+
+  // The categories that place objects have no eraser.
+  function rightErases(): boolean {
+    return tool === 'brush' && category !== 'buildings' && category !== 'trees' && category !== 'infrastructure' && category !== 'coastTemplate'
+  }
+
+  function startStroke(e: React.PointerEvent<HTMLCanvasElement>, erase: boolean) {
+    erasing.current = erase
     lastStamp.current = e.shiftKey ? lastPoint.current : null
     const cell = cellAt(e)
     onStrokeStart()
@@ -1015,6 +1093,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     if (!lastStamp.current) return
     lastPoint.current = lastStamp.current
     lastStamp.current = null
+    erasing.current = false
     onStrokeEnd()
   }
 
@@ -1042,7 +1121,10 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (e.pointerType !== 'touch') return movePointer(e)
+    if (e.pointerType !== 'touch') {
+      lastClient.current = { clientX: e.clientX, clientY: e.clientY }
+      return movePointer(e)
+    }
     if (!touches.current.has(e.pointerId)) return
     touches.current.set(e.pointerId, [e.clientX, e.clientY])
     if (pinch.current) return movePinch()
@@ -1085,6 +1167,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     groupDrag.current = null
     marquee.current = null
     lastStamp.current = null
+    erasing.current = false
     placing.current = false
     setBuildingCursor(null)
     if (started) onStrokeCancel()
@@ -1148,6 +1231,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   }
 
   function handlePointerLeave() {
+    lastClient.current = null
     if (drag.current || infraDrag.current || groupDrag.current || marquee.current) return
     guideHover.current = undefined
     setGuideCursor(false)
@@ -1190,6 +1274,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
         onMouseDown={(e) => {
           if (e.button === 1) e.preventDefault()
         }}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

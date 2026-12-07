@@ -45,7 +45,8 @@ import './Editor.css'
 
 type Naming = NameRequest & ({ choice: StartChoice } | { imported: Imported })
 
-const CATEGORY_KEYS: Record<string, Category> = { t: 'terrain', w: 'water', f: 'floor', i: 'infrastructure' }
+// W is a pan key: water takes H.
+const CATEGORY_KEYS: Record<string, Category> = { t: 'terrain', h: 'water', f: 'floor', i: 'infrastructure' }
 const TOOL_KEYS: Record<string, ActiveTool> = { b: 'brush', e: 'eraser', v: 'cursor' }
 const LINE_KEYS: Record<string, keyof GridLines> = { g: 'cells', p: 'acres' }
 const NOTICE_MS = 3500
@@ -289,6 +290,10 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
       }
       if (!(e.metaKey || e.ctrlKey)) {
         if (e.altKey) return
+        if (canvas.current?.holdPanKey(e.code)) {
+          e.preventDefault()
+          return
+        }
         if (key === 'delete' || key === 'backspace') {
           if (!e.repeat && canvas.current?.deleteSelection()) e.preventDefault()
           return

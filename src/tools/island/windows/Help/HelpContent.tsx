@@ -23,14 +23,14 @@ export function HelpContent({ wheelZoomModifier, free }: Props) {
   const wheel = <><kbd>{shortcutKeys(wheelZoomModifier === 'option' ? '⌥' : '⌘')}</kbd>{t('help.wheel')}</>
   const editing: Shortcut[] = [
     { label: t('help.brushBuild'), keys: <kbd>B</kbd> },
-    { label: t('tools.eraser'), keys: <kbd>E</kbd> },
+    { label: t('tools.eraser'), keys: <><kbd>E</kbd>{or}{t('help.rightClick')}</> },
     { label: t('help.selectMove'), keys: <kbd>V</kbd> },
     { label: t('help.straight'), keys: <><kbd>{shortcutKeys('⇧')}</kbd>{t('help.shiftClick')}</> },
     { label: t('common.undo'), keys: <kbd>{shortcutKeys('⌘Z')}</kbd> },
     { label: t('common.redo'), keys: <kbd>{shortcutKeys('⇧⌘Z')}</kbd> },
   ]
   const navigation: Shortcut[] = [
-    { label: t('help.pan'), keys: <span className="shortcut-alternatives"><span>{t('help.scroll')}</span><span>{t('help.middleDrag')}</span></span> },
+    { label: t('help.pan'), keys: <span className="shortcut-alternatives"><span>{t('help.scroll')}</span><span>{t('help.middleDrag')}</span><span>{[...t('help.panKeys')].map((k) => <kbd key={k}>{k}</kbd>)}</span></span> },
     { label: t('help.zoom'), keys: <span className="shortcut-alternatives"><span>{t('help.pinch')}</span><span>{wheel}</span></span> },
     { label: t('view.fit'), keys: <kbd>0</kbd> },
     ...(full ? [
@@ -51,7 +51,7 @@ export function HelpContent({ wheelZoomModifier, free }: Props) {
     ...(full ? [
       { title: t('help.choose'), rows: [
         { label: t('help.terrain'), keys: <kbd>T</kbd> },
-        { label: t('terrain.water'), keys: <kbd>W</kbd> },
+        { label: t('terrain.water'), keys: <kbd>H</kbd> },
         { label: t('tabs.floor'), keys: <kbd>F</kbd> },
         { label: t('tabs.infrastructure'), keys: <kbd>I</kbd> },
         { label: t('help.level'), keys: <><kbd>1</kbd>{t('help.to')}<kbd>3</kbd></> },

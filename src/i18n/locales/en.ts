@@ -1,4 +1,5 @@
 export const en = {
+  islandPageTitle: 'Animal Crossing: New Horizons Island Planner | Island Studio',
   common: {
     loading: 'Loading…',
     loadError: 'Unable to load: {{error}}',
@@ -228,9 +229,11 @@ export const en = {
     message: 'Choose an app',
     apps: 'Apps',
     allApps: 'All apps',
+    islandPlanner: 'Island planner',
   },
   start: {
     title: 'New island',
+    description: 'Plan your Animal Crossing: New Horizons island. Shape the terrain, draw paths and place buildings.',
     blank: 'Start from scratch',
     blankDescription: 'A simple island with grass and a beach, to reshape.',
     turnsPro: 'Pro mode will be turned on.',

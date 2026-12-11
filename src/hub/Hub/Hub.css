@@ -222,8 +222,15 @@
 
 .hub-app-name {
   padding: 6px 20px;
+  text-align: center;
   border-radius: 999px;
   white-space: nowrap;
+}
+
+.hub-app-description {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .hub-app:hover .hub-app-name {

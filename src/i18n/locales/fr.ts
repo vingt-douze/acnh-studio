@@ -1,4 +1,5 @@
 export const fr = {
+  islandPageTitle: 'Planificateur d’île pour Animal Crossing: New Horizons | Island Studio',
   common: {
     loading: 'Chargement…',
     loadError: 'Chargement impossible : {{error}}',
@@ -228,9 +229,11 @@ export const fr = {
     message: 'Choisis une application',
     apps: 'Applications',
     allApps: 'Toutes les applications',
+    islandPlanner: 'Planificateur d’île',
   },
   start: {
     title: 'Nouvelle île',
+    description: 'Planifiez votre île dans Animal Crossing: New Horizons. Modelez le terrain, tracez des chemins et placez les bâtiments.',
     blank: 'Partir de zéro',
     blankDescription: 'Une île simple, avec de l’herbe et une plage, à remodeler.',
     turnsPro: 'Le mode Pro sera activé.',

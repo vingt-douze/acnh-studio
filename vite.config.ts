@@ -66,12 +66,21 @@ function islandStorage(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   plugins: [react(), !process.env.VITEST && islandStorage()],
+  appType: isPreview ? 'mpa' : 'spa',
   resolve: { tsconfigPaths: true },
   server: { watch: { ignored: ['**/data/**'] } },
-  // The licenses of the bundled packages, published at /licenses.txt.
-  build: { license: { fileName: 'licenses.txt' } },
+  build: {
+    rolldownOptions: {
+      input: [
+        fileURLToPath(new URL('./index.html', import.meta.url)),
+        fileURLToPath(new URL('./island.html', import.meta.url)),
+      ],
+    },
+    // The licenses of the bundled packages, published at /licenses.txt.
+    license: { fileName: 'licenses.txt' },
+  },
   // Image imports compete for CPU and exceed their timeouts with more workers.
   test: { maxWorkers: 2 },
-})
+}))

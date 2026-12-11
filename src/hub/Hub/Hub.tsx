@@ -120,7 +120,10 @@ export function Hub() {
             }}
           >
             <IslandStudioIcon />
-            <span className="hub-app-name">Island Studio</span>
+            <span className="hub-app-name">
+              Island Studio
+              <span className="hub-app-description">{t('hub.islandPlanner')}</span>
+            </span>
           </Link>
         </nav>
         <BubbleDrops />

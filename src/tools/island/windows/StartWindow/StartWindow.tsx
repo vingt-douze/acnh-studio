@@ -34,6 +34,7 @@ export function StartWindow({ open, free, busy = false, onStart, onImport, onCan
   const dialog = useRef<HTMLDialogElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const titleId = useId()
+  const descriptionId = `${titleId}-description`
 
   // Like EditorDialog: it closes once its fade ends, and a failed import opens it again.
   useEffect(() => {
@@ -97,6 +98,7 @@ export function StartWindow({ open, free, busy = false, onStart, onImport, onCan
       ref={dialog}
       className={open ? 'start-window' : 'start-window closing'}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       tabIndex={-1}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && e.target === e.currentTarget && open && !busy) onStart('guide')
@@ -109,7 +111,10 @@ export function StartWindow({ open, free, busy = false, onStart, onImport, onCan
       }}
     >
       <div className="start-window-content">
-        <h2 id={titleId} className="start-title">{t('start.title')}</h2>
+        <header className="start-heading">
+          <h2 id={titleId} className="start-title">{t('start.title')}</h2>
+          <p id={descriptionId} className="start-description">{t('start.description')}</p>
+        </header>
         <div className="start-cards">
           {COLUMNS.map((column) => (
             <button

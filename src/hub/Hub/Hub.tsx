@@ -82,7 +82,7 @@ function launchFrom(icon: HTMLElement) {
   return { sea, logo: { width: icon.offsetWidth } }
 }
 
-export function Hub() {
+export function Hub({ notFound = false }: { notFound?: boolean }) {
   const { t } = useTranslation()
   const bubble = useRef<SVGPathElement>(null)
   const [background] = useState(randomHubBackground)
@@ -109,7 +109,7 @@ export function Hub() {
         <svg className="hub-bubble" viewBox="0 0 770 390" preserveAspectRatio="none" aria-hidden="true">
           <path ref={bubble} d={bubblePath(0)} />
         </svg>
-        <h2 className="hub-text">{t('hub.message')}</h2>
+        <h2 className="hub-text">{t(notFound ? 'hub.notFound' : 'hub.message')}</h2>
         <nav className="hub-apps" aria-label={t('hub.apps')}>
           <Link
             className="hub-app"

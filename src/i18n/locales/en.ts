@@ -227,6 +227,7 @@ export const en = {
   },
   hub: {
     message: 'Choose an app',
+    notFound: 'Page not found',
     apps: 'Apps',
     allApps: 'All apps',
     islandPlanner: 'Island planner',

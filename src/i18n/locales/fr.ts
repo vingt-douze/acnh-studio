@@ -227,6 +227,7 @@ export const fr = {
   },
   hub: {
     message: 'Choisis une application',
+    notFound: 'Page introuvable',
     apps: 'Applications',
     allApps: 'Toutes les applications',
     islandPlanner: 'Planificateur d’île',

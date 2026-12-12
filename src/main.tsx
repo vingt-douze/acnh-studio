@@ -28,7 +28,8 @@ const routes: RouteObject[] = [
         { path: '/thumbnail', lazy: async () => ({ Component: (await import('./hub/Thumbnail/Thumbnail')).default }) },
       ]
     : [],
-  { path: '*', Component: Hub },
+  { path: '/', Component: Hub },
+  { path: '*', element: <Hub notFound /> },
 ]
 
 await initializeLanguage()

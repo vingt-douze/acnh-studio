@@ -107,7 +107,7 @@ export const en = {
     floor: 'Paths',
     buildings: 'Buildings',
     infrastructure: 'Infrastructure',
-    trees: 'Vegetation',
+    trees: 'Items',
   },
   tools: {
     group: 'Tool',

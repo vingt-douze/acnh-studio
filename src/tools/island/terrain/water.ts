@@ -4,7 +4,7 @@ import { type Corner, type Grid, Cover, Shape, Water, inBounds } from './grid'
 import { fixInvalidFloors } from './floor'
 import { infraMask } from './infrastructure'
 import { mouthMask } from './mouths'
-import { treeMask } from './trees'
+import { TreeCell, brokenTreeCorners, treeMask } from './trees'
 import { CORNER_OFFSET, OPPOSITE_CORNER, neighbor } from './rules'
 
 // Level 3 can be built but not reached on foot, so it takes no water.
@@ -157,12 +157,14 @@ export function stampWater(grid: Grid, cx: number, cy: number, brush: Brush, add
     if (!inBounds(grid, x, y)) continue
     if (add && protectedBuildingLevel(grid, x, y) !== undefined) continue
     const i = y * grid.width + x
-    if (infra?.[i] || trees?.[i] || mouths?.[i]) continue
+    if (infra?.[i] || trees?.[i] === TreeCell.Taken || mouths?.[i]) continue
     const water = grid.water[i] as Water
     grid.water[i] = add ? addWater(water, corner) : removeWater(water, corner)
   }
+  const changed = (i: number) => grid.water[i] !== before[i]
+  if (trees) for (const i of brokenTreeCorners(grid, changed)) grid.water[i] = before[i]
   fixInvalidWater(grid)
-  if (infra && grid.water.some((w, i) => infra[i] && w !== before[i])) {
+  if ((infra && grid.water.some((w, i) => infra[i] && w !== before[i])) || (trees && brokenTreeCorners(grid, changed).length)) {
     grid.water.set(before)
     return
   }

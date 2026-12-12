@@ -2,7 +2,7 @@ import { protectedBuildingLevel } from './buildings'
 import { stampIsland } from './coast'
 import { type Cell, type Corner, type Grid, Cover, Floor, Shape, Water, getCell, inBounds, setCell } from './grid'
 import { InfraCell, infraMask } from './infrastructure'
-import { treeMask } from './trees'
+import { TreeCell, brokenTreeCorners, treeMask } from './trees'
 import { OPPOSITE_CORNER, fixInvalidCells, widensStep } from './rules'
 import { breaksWater } from './water'
 
@@ -112,8 +112,10 @@ export function stampBrush(
       const offIsland = grid.island[i] !== Cover.Full
       // The cliff under an incline top may change: the foot rows, kept as they are, hold it within one level.
       const underInfra = infra?.[i] === InfraCell.Footprint || infra?.[i] === InfraCell.InclineFront
-      if (offIsland || breaksBuilding || underInfra || trees?.[i] || widensStep(grid, trial, x, y) || breaksWater(trial, x, y)) refused.add(i)
+      if (offIsland || breaksBuilding || underInfra || trees?.[i] === TreeCell.Taken || widensStep(grid, trial, x, y) ||
+        breaksWater(trial, x, y)) refused.add(i)
     }
+    if (trees) for (const i of brokenTreeCorners(trial, (j) => changed.includes(j))) refused.add(i)
     if (refused.size === 0) {
       // The floor goes away with the terrain under it.
       for (const i of changed) {

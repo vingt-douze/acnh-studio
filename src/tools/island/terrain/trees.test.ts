@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyTool, squareBrush } from './brush'
+import { type Brush, applyTool, squareBrush } from './brush'
 import { buildingRefusal } from './buildings'
 import { stampIsland, stampShore } from './coast'
 import { stampFloor } from './floor'
@@ -373,6 +373,28 @@ describe('the tools leave a tree cell as it is', () => {
     expect(grid.levels[at(8, 5)]).toBe(2)
     stampFloor(grid, 6, 5, one, Floor.Stone)
     expect(grid.floors[at(6, 5)]).toBe(Floor.Stone)
+  })
+
+  it('lets a corner of the 3×3 become half water or half a lower cliff', () => {
+    const grid = islandGrid()
+    grid.levels.fill(0, 0, at(0, 4))
+    grid.levels.fill(0, at(7, 4), at(SIZE, 4))
+    placeTree(grid, 'hardwood', 5, 5)
+    const cornerNE: Brush = { size: 2, rounded: true, cells: [{ dx: 0, dy: 0, corner: Shape.NE }] }
+    applyTool(grid, 6, 4, 'eraser', 1, one)
+    expect(grid.levels[at(6, 4)]).toBe(1)
+    applyTool(grid, 6, 4, 'eraser', 1, cornerNE)
+    expect([grid.levels[at(6, 4)], grid.shapes[at(6, 4)]]).toEqual([1, Shape.SW])
+    expect(canPlaceTree(grid, 'hardwood', 5, 5, 0)).toBe(true)
+
+    const river = islandGrid()
+    for (const [x, y] of [[6, 3], [7, 3], [7, 4]]) river.water[at(x, y)] = Water.Full
+    placeTree(river, 'hardwood', 5, 5)
+    stampWater(river, 6, 4, one, true)
+    expect(river.water[at(6, 4)]).toBe(Water.Dry)
+    stampWater(river, 6, 4, cornerNE, true)
+    expect(river.water[at(6, 4)]).toBe(Water.NE)
+    expect(canPlaceTree(river, 'hardwood', 5, 5, 0)).toBe(true)
   })
 
   it('keeps the beach and the sand path under a palm', () => {

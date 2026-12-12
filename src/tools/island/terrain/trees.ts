@@ -223,14 +223,36 @@ export function placeTree(
  * Cells with a tree and, with `reach` 1, the 8 cells around it: the terrain, water and shore tools leave the space
  * around a tree as it is, the floor tool only the tree cell. A bush keeps only its own cell.
  */
+export const TreeCell = { None: 0, Taken: 1, Corner: 2 } as const
+
+// `Corner`: only a corner of trees' 3×3, which the water and terrain tools may still cut in half.
 export function treeMask(grid: Grid, reach: 0 | 1 = 1): Uint8Array | undefined {
   if (!grid.trees.length) return undefined
   const mask = new Uint8Array(grid.width * grid.height)
   for (const t of grid.trees) {
     const r = needsSpace(t) ? reach : 0
     for (let y = t.y - r; y <= t.y + r; y++) {
-      for (let x = t.x - r; x <= t.x + r; x++) if (inBounds(grid, x, y)) mask[y * grid.width + x] = 1
+      for (let x = t.x - r; x <= t.x + r; x++) {
+        if (!inBounds(grid, x, y)) continue
+        const i = y * grid.width + x
+        mask[i] = x !== t.x && y !== t.y && mask[i] !== TreeCell.Taken ? TreeCell.Corner : TreeCell.Taken
+      }
     }
   }
   return mask
+}
+
+// The changed corners of trees' 3×3 that no longer leave the tree its space.
+export function brokenTreeCorners(grid: Grid, changed: (i: number) => boolean): number[] {
+  const infra = infraMask(grid)
+  const broken: number[] = []
+  grid.trees.forEach((t, n) => {
+    if (!needsSpace(t)) return
+    for (const [dx, dy] of Object.values(CORNER_OFFSET)) {
+      const [x, y] = [t.x + dx, t.y + dy]
+      const i = y * grid.width + x
+      if (inBounds(grid, x, y) && changed(i) && !isFreeAround(grid, t.x, t.y, dx, dy, n, infra)) broken.push(i)
+    }
+  })
+  return broken
 }

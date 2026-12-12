@@ -174,7 +174,7 @@ function isFreeAround(
  * Hardwood and cedar on full, dry grass of the island, palm on a full beach cell or a full sand path. No path.
  * Weeds and flowers on grass or the beach (a player's report, not tested here).
  * One tree per cell, never on a building, a bridge or an incline. Never on the row in front of a building
- * or the 2 cells in front of an incline. The 8 cells around are free, open ground at the same level.
+ * or the 2 cells in front of an incline. The 8 cells around are free, open ground at the same level (a corner may be half).
  * Level 2 at most. A bush, weeds, crops or flowers need no free cell around them.
  * @param skip index in `grid.trees` of the tree being moved.
  * @param free Pro mode: only one tree per cell, and dry, full ground on the island or the beach.

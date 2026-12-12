@@ -18,6 +18,7 @@ import {
   INCLINE_TYPES,
   type Incline,
 } from '@/tools/island/terrain/infrastructure'
+import { type IslandText, cleanText, isTextColor, isTextSize, textPosition } from '@/tools/island/terrain/texts'
 import { type Tree, isCrop, isFlowerColor, isFruit, isTreeType } from '@/tools/island/terrain/trees'
 import { getItem, listKeys, setItem, updateIslandFile } from './store'
 import { announceIslandChange } from './islandChanges'
@@ -39,6 +40,8 @@ export type IslandFile = {
   bridges: unknown[]
   inclines: unknown[]
   trees: unknown[]
+  // Missing in the saves made before the texts.
+  texts?: unknown[]
   mouths: unknown[]
   coastPieces: unknown[]
   coastGuide?: unknown
@@ -151,6 +154,7 @@ export function parseIsland(file: IslandFile): Grid {
     bridges: file.bridges.filter(isBridge),
     inclines: file.inclines.filter(isIncline),
     trees: file.trees.filter(isTree),
+    texts: Array.isArray(file.texts) ? loadTexts(file.texts) : [],
     mouths: [],
     coastPieces: [],
   }
@@ -205,6 +209,18 @@ function isTree(value: unknown): value is Tree {
     (t.color === undefined || isFlowerColor(t.color)) &&
     (t.crop === undefined || isCrop(t.crop))
   )
+}
+
+function loadTexts(values: unknown[]): IslandText[] {
+  const texts: IslandText[] = []
+  for (const value of values) {
+    const t = value as IslandText
+    const text = typeof t?.text === 'string' ? cleanText(t.text) : ''
+    if (!text || !Number.isFinite(t.x) || !Number.isFinite(t.y) || !isTextSize(t.size) || !isTextColor(t.color)) continue
+    const [x, y] = textPosition(GRID_WIDTH, GRID_HEIGHT, t.x, t.y)
+    texts.push({ x, y, text, size: t.size, color: t.color })
+  }
+  return texts
 }
 
 function loadMouths(grid: Grid, values: unknown[]): Mouth[] {
@@ -278,6 +294,7 @@ export function islandFile(grid: Grid, info?: IslandInfo): IslandFile {
     bridges: grid.bridges,
     inclines: grid.inclines,
     trees: grid.trees,
+    texts: grid.texts,
     mouths: grid.mouths,
     coastPieces: grid.coastPieces,
     coastGuide: grid.coastGuide,

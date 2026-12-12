@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditorChoices } from '@/tools/island/editor/Editor/useEditorChoices'
 import type { Grid } from '@/tools/island/terrain/grid'
+import type { TextStyle } from '@/tools/island/terrain/texts'
 import { BrushPicker } from '@/tools/island/palettes/brush/BrushPicker'
 import { BuildingPicker } from '@/tools/island/palettes/buildings/BuildingPicker'
 import { BuildingSide } from '@/tools/island/palettes/buildings/BuildingSide'
@@ -13,6 +14,8 @@ import { InfraPicker } from '@/tools/island/palettes/infra/InfraPicker'
 import { Palette } from '@/tools/island/palettes/Palette'
 import { BubbleDrops } from '@/shared/BubbleDrops/BubbleDrops'
 import { Tip } from '@/tools/island/ui/Tip'
+import { TextPicker } from '@/tools/island/palettes/texts/TextPicker'
+import { TextSide } from '@/tools/island/palettes/texts/TextSide'
 import { ToolPicker } from '@/tools/island/palettes/ToolPicker/ToolPicker'
 import { TreePicker } from '@/tools/island/palettes/trees/TreePicker'
 import { TreeSide } from '@/tools/island/palettes/trees/TreeSide'
@@ -24,20 +27,31 @@ type Props = {
   grid: Grid
   saveError: boolean
   onHome: () => void
+  onTextStyle: (style: Partial<TextStyle>) => void
 }
 
-export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props) {
+export function EditorMenu({ opening, choices, grid, saveError, onHome, onTextStyle }: Props) {
   const { t } = useTranslation()
   // Only the phone layout folds the panel away.
   const [open, setOpen] = useState(true)
   const {
-    level, category, terrainCategory, toolCategory, floor, setBuildingTile, house, building, tree, choice, coastTemplate,
+    level, category, terrainCategory, toolCategory, objectsCategory, textStyle, floor, setBuildingTile, house, building, tree, choice, coastTemplate,
     coastFilter, setCoastFilter, canErase, infra, setInfra, tool, brush, setBrush, view: { free }, selectCategory, selectLevel,
     pickCoastTemplate, pickFloor, pickBuilding, pickHouse, pickTree, pickChoice, pickInfra, chooseTool,
   } = choices
   const tab =
-    category === 'floor' || category === 'buildings' || category === 'infrastructure' || category === 'trees' ? category : 'terrain'
+    category === 'texts' ? 'trees'
+      : category === 'floor' || category === 'buildings' || category === 'infrastructure' || category === 'trees' ? category
+        : 'terrain'
   const templates = category === 'coastTemplate'
+  const objectTabs = (
+    <div className="sub-tabs" role="tablist" aria-label={t('tabs.trees')}>
+      {(['trees', 'texts'] as const).map((kind) => (
+        <button key={kind} type="button" role="tab" className="sub-tab" aria-selected={category === kind}
+          onClick={() => selectCategory(kind)}>{t(kind === 'trees' ? 'objects.nature' : 'objects.decor')}</button>
+      ))}
+    </div>
+  )
   return (
     // Like an iOS sheet, a tap anywhere on the folded panel unfolds it, except on the tools, which float apart on a
     // phone. The toggle covers the tab row, so a tap there off the tabs folds it again.
@@ -68,7 +82,7 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props)
       </button>
       <CategoryPicker category={tab} onChange={(value) => {
         setOpen(true)
-        selectCategory(value === 'terrain' ? terrainCategory : value)
+        selectCategory(value === 'terrain' ? terrainCategory : value === 'trees' ? objectsCategory : value)
       }} />
       <div
         id="category-panel"
@@ -76,7 +90,7 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props)
         role="tabpanel"
         aria-labelledby={`category-tab-${tab}`}
       >
-        {category !== 'buildings' && category !== 'infrastructure' && category !== 'trees' && (
+        {category !== 'buildings' && category !== 'infrastructure' && tab !== 'trees' && (
           <section className="tool-section" aria-label={t('tools.drawing')}>
             <ToolPicker variant="paint" tool={tool} canErase={canErase} onChange={chooseTool} />
             <span className="tool-divider" aria-hidden="true" />
@@ -121,7 +135,19 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome }: Props)
               <span className="tool-divider" aria-hidden="true" />
               <TreeSide tree={tree} choice={choice} onChoice={pickChoice} />
             </section>
+            {objectTabs}
             <TreePicker tree={tree} choice={choice} onChange={pickTree} />
+          </>
+        )}
+        {category === 'texts' && (
+          <>
+            <section className="tool-section" aria-label={t('tools.writing')}>
+              <ToolPicker variant="write" tool={tool} onChange={chooseTool} />
+              <span className="tool-divider" aria-hidden="true" />
+              <TextSide style={textStyle} onChange={onTextStyle} />
+            </section>
+            {objectTabs}
+            <TextPicker style={textStyle} onChange={onTextStyle} />
           </>
         )}
         {category === 'infrastructure' && (

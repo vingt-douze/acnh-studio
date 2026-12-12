@@ -1,5 +1,6 @@
 import { drawOverlay } from '@/tools/island/render/drawOverlay'
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { loadBridgeArt } from '@/tools/island/render/bridgeArt'
 import { loadBuildingArt } from '@/tools/island/render/buildingArt'
 import { loadInclineArt } from '@/tools/island/render/inclineArt'
@@ -19,9 +20,11 @@ import {
   drawInfraPreview,
   drawMouthHighlight,
   drawSelectionRect,
+  drawTextHighlight,
   drawTreeHighlight,
   drawTreePreview,
 } from '@/tools/island/render/drawGrid'
+import { drawTexts, textAt } from '@/tools/island/render/drawTexts'
 import { type ActiveTool, type Brush, type Category, applyTool, brushAnchor } from '@/tools/island/terrain/brush'
 import {
   type BuildingType,
@@ -74,6 +77,7 @@ import {
   removeSelection,
   selectInRect,
 } from '@/tools/island/terrain/selection'
+import { type IslandText, TEXT_COLORS, TEXT_MAX_LENGTH, TEXT_SIZES, type TextStyle, cleanText, textPosition } from '@/tools/island/terrain/texts'
 import { type TreeType, type TreeVariety, canPlaceTree, placeTree, treeAt, treeRefusal } from '@/tools/island/terrain/trees'
 import { stampWater } from '@/tools/island/terrain/water'
 import { buildingRefusalMessage, infraRefusalMessage, pieceRefusalMessage, treeRefusalMessage } from '@/tools/island/editor/refusalMessages'
@@ -97,6 +101,8 @@ const LINE_HEIGHT = 16
 const TOUCH_SLOP = 8
 const KEY_PAN_SPEED = 1400
 // Physical positions: WASD on QWERTY is ZQSD on AZERTY.
+// A readable field when the map is zoomed out.
+const MIN_EDITOR_FONT = 14
 const PAN_KEYS: Record<string, Point> = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] }
 
 export type View = { cellSize: number; x: number; y: number }
@@ -107,6 +113,8 @@ export type CanvasHandle = {
   fit: () => void
   deleteSelection: () => boolean
   clearSelection: () => void
+  // Restyles the selected texts.
+  styleSelection: (style: Partial<TextStyle>) => void
   viewport: () => View
   centerOn: (x: number, y: number) => void
   // Starts the pan of a held key. False for any other key.
@@ -125,6 +133,7 @@ type Props = {
   building: BuildingType
   tree: TreeType
   variety: TreeVariety
+  textStyle: TextStyle
   coastTemplate: CoastPieceDef
   infra: InfraOptions
   tool: ActiveTool
@@ -219,7 +228,8 @@ function blockPageZoom(e: WheelEvent) {
   if (e.ctrlKey || e.metaKey) e.preventDefault()
 }
 
-export function IslandCanvas({ ref, initialView, grid, level, category, floor, building, tree, variety, coastTemplate, infra, tool, brush, lines, mode, overlay, margins, free, wheelZoomModifier, onStrokeStart, onStrokeEnd, onStrokeCancel, onSelectionChange, onRefuse, onViewChange, onGuidePick }: Props) {
+export function IslandCanvas({ ref, initialView, grid, level, category, floor, building, tree, variety, textStyle, coastTemplate, infra, tool, brush, lines, mode, overlay, margins, free, wheelZoomModifier, onStrokeStart, onStrokeEnd, onStrokeCancel, onSelectionChange, onRefuse, onViewChange, onGuidePick }: Props) {
+  const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const seaRef = useRef<HTMLCanvasElement>(null)
   const hover = useRef<[number, number] | null>(null)
@@ -248,13 +258,21 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   const groupDrag = useRef<{
     start: [number, number]
     delta: [number, number]
-    lists: Pick<Grid, 'buildings' | 'bridges' | 'inclines' | 'trees'>
+    lists: Pick<Grid, 'buildings' | 'bridges' | 'inclines' | 'trees' | 'texts'>
     selection: Selection
   } | null>(null)
   const hoveredCell = useRef<[number, number] | null>(null)
   // Draggable, so no brush or placement preview.
   const hovered = useRef(-1)
   const hoveredTree = useRef(-1)
+  const hoveredPoint = useRef<Point | null>(null)
+  const hoveredText = useRef(-1)
+  const textDrag = useRef<{ index: number; offset: Point; from: Point } | null>(null)
+  // index -1: a new text. The edited text is hidden under its field.
+  const [editing, setEditing] = useState<{ index: number; x: number; y: number } & TextStyle | null>(null)
+  const editRef = useRef<typeof editing>(null)
+  const keepFocus = useRef(false)
+  const editInput = useRef<HTMLInputElement>(null)
   const infraHover = useRef<InfraHit | undefined>(undefined)
   const hoveredMouth = useRef<Mouth | undefined>(undefined)
   const infraDrag = useRef<{ hit: InfraHit; offset: Point; from: PlacedInfra; valid: boolean } | null>(null)
@@ -311,20 +329,21 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       drawGridLines(ctx, grid, cellSize, lines)
       ctx.restore()
     }
+    drawTexts(ctx, editing ? grid.texts.filter((_, i) => i !== editing.index) : grid.texts, cellSize)
     const index = drag.current?.index ?? hovered.current
     const underPointer = grid.buildings[index]
     if (drag.current && underPointer) {
       if (!canPlaceBuilding(grid, underPointer.type, underPointer.x, underPointer.y, index, free)) {
         drawBuildingPreview(ctx, underPointer.type, underPointer.x, underPointer.y, cellSize, false, margins, mode)
       }
-    } else if (tool !== 'cursor' && hover.current && !guideHover.current && !underPointer && hoveredTree.current < 0 && !infraHover.current && !infraDrag.current && !hoveredMouth.current) {
+    } else if (tool !== 'cursor' && hover.current && !guideHover.current && !underPointer && hoveredTree.current < 0 && hoveredText.current < 0 && !infraHover.current && !infraDrag.current && !hoveredMouth.current) {
       if (category === 'trees') drawTreePreview(ctx, tree, ...hover.current, cellSize, canPlaceTree(grid, tree, ...hover.current, -1, free), variety)
       else if (category === 'buildings') {
         drawBuildingPreview(ctx, building, ...hover.current, cellSize, canPlaceBuilding(grid, building, ...hover.current, -1, free), margins, mode)
       } else if (category === 'coastTemplate') {
         const placement = coastTemplateNear(grid, coastTemplate, ...hover.current)
         if (tool === 'brush') drawCoastTemplatePreview(ctx, placement, cellSize, !coastTemplateRefusal(grid, placement))
-      } else if (category !== 'infrastructure') drawBrushOutline(ctx, ...hover.current, brush, cellSize)
+      } else if (category !== 'infrastructure' && category !== 'texts') drawBrushOutline(ctx, ...hover.current, brush, cellSize)
     }
     drawInfraOverlay(ctx, cellSize, !underPointer)
     drawGuide(ctx, cellSize)
@@ -334,6 +353,9 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     const treeUnder = grid.trees[hoveredTree.current]
     if (treeUnder && !selected.includes(treeUnder)) drawTreeHighlight(ctx, treeUnder.x, treeUnder.y, cellSize, false)
     for (const t of grid.trees) if (selected.includes(t)) drawTreeHighlight(ctx, t.x, t.y, cellSize, true)
+    const textUnder = grid.texts[hoveredText.current]
+    if (textUnder && !selected.includes(textUnder)) drawTextHighlight(ctx, textUnder, cellSize, false)
+    for (const t of grid.texts) if (selected.includes(t)) drawTextHighlight(ctx, t, cellSize, true)
     const mouthUnder = hoveredMouth.current
     if (mouthUnder && !selected.includes(mouthUnder)) drawMouthHighlight(ctx, grid, mouthUnder, cellSize, false)
     for (const m of grid.mouths) if (selected.includes(m)) drawMouthHighlight(ctx, grid, m, cellSize, true)
@@ -453,12 +475,12 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   }
 
   function busy(): boolean {
-    return !!(drag.current || infraDrag.current || groupDrag.current || marquee.current || lastStamp.current)
+    return !!(drag.current || infraDrag.current || groupDrag.current || textDrag.current || marquee.current || lastStamp.current)
   }
 
   function updateInfraHover(): boolean {
     if (busy()) return false
-    const clear = hovered.current < 0 && hoveredTree.current < 0
+    const clear = hovered.current < 0 && hoveredTree.current < 0 && hoveredText.current < 0
     const hit = pointer.current && clear ? infraAt(grid, ...pointer.current) : undefined
     const mouth = pointer.current && clear && !hit ? selectableMouthAt(pointer.current) : undefined
     const before = infraHover.current
@@ -486,7 +508,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
 
   // The Shift line is painted on a copy, so the preview follows the rules.
   function previewLine(): Grid | undefined {
-    if (category === 'buildings' || category === 'infrastructure' || category === 'trees' || category === 'coastTemplate' || tool === 'cursor') return undefined
+    if (category === 'buildings' || category === 'infrastructure' || category === 'trees' || category === 'texts' || category === 'coastTemplate' || tool === 'cursor') return undefined
     if (!shiftDown.current || !lastPoint.current || lastStamp.current || !hover.current) return undefined
     if (hovered.current >= 0 || infraHover.current || hoveredMouth.current) return undefined
     const [from, to] = [lastPoint.current, hover.current]
@@ -514,7 +536,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   function cellAt(e: { clientX: number; clientY: number }): [number, number] {
     const { cellSize, x, y } = view.current
     if (category === 'buildings') return buildingOrigin(grid, building, (e.clientX - x) / cellSize, (e.clientY - y) / cellSize)
-    if (category === 'infrastructure' || category === 'trees' || category === 'coastTemplate') return pointerCell(e)
+    if (category === 'infrastructure' || category === 'trees' || category === 'texts' || category === 'coastTemplate') return pointerCell(e)
     return [
       brushAnchor((e.clientX - x) / cellSize, brush.size),
       brushAnchor((e.clientY - y) / cellSize, brush.size),
@@ -551,19 +573,23 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     return mode === 'map' ? -1 : treeAt(grid, x, y)
   }
 
+  // A text lies over the buildings and trees.
   function refreshHoveredBuilding(): boolean {
-    const index = hoveredCell.current ? unlockedBuildingAt(...hoveredCell.current) : -1
-    const treeIndex = hoveredCell.current && index < 0 ? shownTreeAt(...hoveredCell.current) : -1
-    if (index === hovered.current && treeIndex === hoveredTree.current) return false
+    const textIndex = hoveredPoint.current ? textAt(grid.texts, ...hoveredPoint.current) : -1
+    const index = hoveredCell.current && textIndex < 0 ? unlockedBuildingAt(...hoveredCell.current) : -1
+    const treeIndex = hoveredCell.current && textIndex < 0 && index < 0 ? shownTreeAt(...hoveredCell.current) : -1
+    if (index === hovered.current && treeIndex === hoveredTree.current && textIndex === hoveredText.current) return false
     hovered.current = index
     hoveredTree.current = treeIndex
-    setBuildingCursor(index >= 0 || treeIndex >= 0 ? 'grab' : null)
+    hoveredText.current = textIndex
+    setBuildingCursor(index >= 0 || treeIndex >= 0 || textIndex >= 0 ? 'grab' : null)
     return true
   }
 
   function updateHoveredBuilding(e: { clientX: number; clientY: number }): boolean {
     if (busy()) return false
     hoveredCell.current = pointerCell(e)
+    hoveredPoint.current = pointerPosition(e)
     return refreshHoveredBuilding()
   }
 
@@ -650,6 +676,22 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     clearSelection() {
       if (busy()) return
       selection.current = []
+      requestRedraw()
+    },
+    styleSelection(style) {
+      if (busy()) return
+      const selected = liveSelection(grid, selection.current)
+      if (!grid.texts.some((t) => selected.includes(t))) return
+      onStrokeStart()
+      const restyled = new Map<Selection[number], IslandText>()
+      grid.texts = grid.texts.map((t) => {
+        if (!selected.includes(t)) return t
+        const next = { ...t, ...style }
+        restyled.set(t, next)
+        return next
+      })
+      selection.current = selected.map((item) => restyled.get(item) ?? item)
+      onStrokeEnd()
       requestRedraw()
     },
   }))
@@ -827,6 +869,11 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       return
     }
     if (e.button !== 0) return
+    // A click beside the open field only closes it.
+    if (editRef.current) {
+      commitText()
+      return
+    }
     const slot = guideSlotAt(e)
     if (slot) {
       onGuidePick(guideTarget(slot))
@@ -835,6 +882,18 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     if (e.pointerType !== 'touch') canvasRef.current?.setPointerCapture(e.pointerId)
     const [px, py] = pointerCell(e)
     const at = pointerPosition(e)
+    const textIndex = textAt(grid.texts, ...at)
+    if (textIndex >= 0) {
+      const hit = grid.texts[textIndex]
+      if (dragGroupAt(-1, at, [px, py], hit)) return
+      onStrokeStart()
+      selection.current = [hit]
+      textDrag.current = { index: textIndex, offset: [at[0] - hit.x, at[1] - hit.y], from: [hit.x, hit.y] }
+      setBuildingCursor('grabbing')
+      onSelectionChange(true)
+      requestRedraw()
+      return
+    }
     const index = unlockedBuildingAt(px, py)
     if (dragGroupAt(index, at, [px, py])) return
     if (index >= 0) {
@@ -898,6 +957,12 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       requestRedraw()
       return
     }
+    if (category === 'texts') {
+      const [x, y] = textPosition(grid.width, grid.height, ...at)
+      keepFocus.current = true
+      openEditor({ index: -1, x, y, ...textStyle })
+      return
+    }
     if (category === 'coastTemplate') {
       if (!free) return
       onStrokeStart()
@@ -926,7 +991,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
 
   // The categories that place objects have no eraser.
   function rightErases(): boolean {
-    return tool === 'brush' && category !== 'buildings' && category !== 'trees' && category !== 'infrastructure' && category !== 'coastTemplate'
+    return tool === 'brush' && category !== 'buildings' && category !== 'trees' && category !== 'texts' && category !== 'infrastructure' && category !== 'coastTemplate'
   }
 
   function startStroke(e: React.PointerEvent<HTMLCanvasElement>, erase: boolean) {
@@ -968,6 +1033,16 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       requestRedraw()
       return
     }
+    const moved = textDrag.current
+    if (moved) {
+      const [px, py] = pointerPosition(e)
+      const [x, y] = textPosition(grid.width, grid.height, px - moved.offset[0], py - moved.offset[1])
+      const at = grid.texts[moved.index]
+      if (at.x === x && at.y === y) return
+      setText(moved.index, { ...at, x, y })
+      requestRedraw()
+      return
+    }
     const group = groupDrag.current
     if (group) {
       const [px, py] = pointerCell(e)
@@ -995,7 +1070,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       if (guideChanged) requestRedraw()
       return
     }
-    if (category === 'buildings' || category === 'trees' || category === 'coastTemplate') {
+    if (category === 'buildings' || category === 'trees' || category === 'texts' || category === 'coastTemplate') {
       updateHover(e)
       requestRedraw()
       return
@@ -1059,6 +1134,14 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
       requestRedraw()
       return
     }
+    if (textDrag.current) {
+      textDrag.current = null
+      setBuildingCursor(null)
+      onStrokeEnd()
+      updateHover(e)
+      requestRedraw()
+      return
+    }
     if (marquee.current) {
       selection.current = selectInRect(grid, marquee.current.from, marquee.current.to).filter(shown)
       marquee.current = null
@@ -1100,6 +1183,8 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
   function cancelPointer(e: React.PointerEvent<HTMLCanvasElement>) {
     if (drag.current) moveBuilding(grid, drag.current.index, ...drag.current.from)
     if (infraDrag.current) infraDrag.current.valid = false
+    const moved = textDrag.current
+    if (moved) setText(moved.index, { ...grid.texts[moved.index], x: moved.from[0], y: moved.from[1] })
     if (groupDrag.current) {
       Object.assign(grid, groupDrag.current.lists)
       selection.current = groupDrag.current.selection
@@ -1160,11 +1245,12 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
 
   // A second finger on the map undoes what the first finger started.
   function abandonTouchAction() {
-    const started = drag.current || infraDrag.current || groupDrag.current || lastStamp.current || placing.current
+    const started = drag.current || infraDrag.current || groupDrag.current || textDrag.current || lastStamp.current || placing.current
     const selecting = started || marquee.current
     drag.current = null
     infraDrag.current = null
     groupDrag.current = null
+    textDrag.current = null
     marquee.current = null
     lastStamp.current = null
     erasing.current = false
@@ -1193,11 +1279,11 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     requestRedraw()
   }
 
-  function dragGroupAt(index: number, at: Point, cell: [number, number]): boolean {
+  function dragGroupAt(index: number, at: Point, cell: [number, number], text?: IslandText): boolean {
     const selected = liveSelection(grid, selection.current)
-    const treeIndex = index < 0 ? shownTreeAt(...cell) : -1
-    const hit = index < 0 && treeIndex < 0 ? infraAt(grid, ...at) : undefined
-    const item = index >= 0 ? grid.buildings[index] : treeIndex >= 0 ? grid.trees[treeIndex] : hit && placedAt(grid, hit)?.value
+    const treeIndex = index < 0 && !text ? shownTreeAt(...cell) : -1
+    const hit = index < 0 && treeIndex < 0 && !text ? infraAt(grid, ...at) : undefined
+    const item = text ?? index >= 0 ? grid.buildings[index] : treeIndex >= 0 ? grid.trees[treeIndex] : hit && placedAt(grid, hit)?.value
     if (selected.length < 2 || !item || !selected.includes(item)) return false
     onStrokeStart()
     selection.current = selected
@@ -1212,8 +1298,45 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     return true
   }
 
-  function groupLists(): Pick<Grid, 'buildings' | 'bridges' | 'inclines' | 'trees'> {
-    return { buildings: grid.buildings, bridges: grid.bridges, inclines: grid.inclines, trees: grid.trees }
+  function groupLists(): Pick<Grid, 'buildings' | 'bridges' | 'inclines' | 'trees' | 'texts'> {
+    return { buildings: grid.buildings, bridges: grid.bridges, inclines: grid.inclines, trees: grid.trees, texts: grid.texts }
+  }
+
+  function setText(index: number, text: IslandText) {
+    grid.texts = grid.texts.map((t, i) => (i === index ? text : t))
+    selection.current = [text]
+  }
+
+  function openEditor(open: NonNullable<typeof editing>) {
+    editRef.current = open
+    setEditing(open)
+  }
+
+  // Enter, a click beside the field and its blur all close it: only the first counts.
+  function commitText(cancel = false) {
+    const open = editRef.current
+    if (!open) return
+    editRef.current = null
+    setEditing(null)
+    const text = cancel ? undefined : cleanText(editInput.current?.value ?? '')
+    const old = grid.texts[open.index]
+    if (text === undefined || (!old && !text) || old?.text === text) return
+    onStrokeStart()
+    if (!old) grid.texts = [...grid.texts, { x: open.x, y: open.y, text, size: open.size, color: open.color }]
+    else if (text) grid.texts = grid.texts.map((t, i) => (i === open.index ? { ...t, text } : t))
+    else grid.texts = grid.texts.filter((_, i) => i !== open.index)
+    selection.current = old && text ? [grid.texts[open.index]] : []
+    onSelectionChange(selection.current.length > 0)
+    onStrokeEnd()
+    refreshHoveredBuilding()
+    requestRedraw()
+  }
+
+  function handleDoubleClick(e: React.MouseEvent<HTMLCanvasElement>) {
+    const index = textAt(grid.texts, ...pointerPosition(e))
+    if (index < 0 || busy()) return
+    const t = grid.texts[index]
+    openEditor({ index, x: t.x, y: t.y, size: t.size, color: t.color })
   }
 
   function dragInfraAt(at: Point): boolean {
@@ -1232,7 +1355,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
 
   function handlePointerLeave() {
     lastClient.current = null
-    if (drag.current || infraDrag.current || groupDrag.current || marquee.current) return
+    if (drag.current || infraDrag.current || groupDrag.current || textDrag.current || marquee.current) return
     guideHover.current = undefined
     setGuideCursor(false)
     clearHover()
@@ -1245,6 +1368,8 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     hoveredCell.current = null
     hovered.current = -1
     hoveredTree.current = -1
+    hoveredPoint.current = null
+    hoveredText.current = -1
     infraHover.current = undefined
     hoveredMouth.current = undefined
     setBuildingCursor(null)
@@ -1265,15 +1390,20 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
               ? `island-canvas ${buildingCursor}`
               : tool === 'cursor'
                 ? 'island-canvas pointer'
-                : 'island-canvas'
+                : category === 'texts'
+                  ? 'island-canvas text'
+                  : 'island-canvas'
         }
         width={size.width * dpr}
         height={size.height * dpr}
         style={size}
         // Windows and Linux start autoscroll on a middle click.
+        // The click that opens the text field keeps the focus on it.
         onMouseDown={(e) => {
-          if (e.button === 1) e.preventDefault()
+          if (e.button === 1 || keepFocus.current) e.preventDefault()
+          keepFocus.current = false
         }}
+        onDoubleClick={handleDoubleClick}
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -1281,6 +1411,27 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
         onPointerCancel={handlePointerCancel}
         onPointerLeave={handlePointerLeave}
       />
+      {editing && (
+        <input
+          ref={editInput}
+          className="text-editor"
+          aria-label={t('textPicker.edit')}
+          defaultValue={grid.texts[editing.index]?.text}
+          maxLength={TEXT_MAX_LENGTH}
+          autoFocus
+          style={{
+            left: view.current.x + editing.x * view.current.cellSize,
+            top: view.current.y + editing.y * view.current.cellSize,
+            fontSize: Math.max(MIN_EDITOR_FONT, TEXT_SIZES[editing.size] * view.current.cellSize),
+            background: TEXT_COLORS[editing.color].fill,
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commitText()
+            else if (e.key === 'Escape') commitText(true)
+          }}
+          onBlur={() => commitText()}
+        />
+      )}
     </>
   )
 }

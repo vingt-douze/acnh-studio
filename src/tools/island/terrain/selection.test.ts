@@ -63,6 +63,17 @@ describe('area selection', () => {
     expect(refusedInSelection(grid, grid.buildings)).toEqual([])
   })
 
+  it('selects a text by its middle and keeps it on the map as the group moves', () => {
+    const grid = islandGrid()
+    grid.buildings = [{ type: 'campsite', x: 5, y: 8 }]
+    grid.texts = [{ x: 1.5, y: 9.25, text: 'Camp', size: 'small', color: 'gold' }]
+    const selected = selectInRect(grid, [0, 7], [10, 12])
+    expect(selected).toEqual([grid.buildings[0], grid.texts[0]])
+    expect(clampMove(grid, selected, -5, 0)).toEqual([-1, 0])
+    moveSelection(grid, selected, -1, 2)
+    expect(grid.texts).toEqual([{ x: 0.5, y: 11.25, text: 'Camp', size: 'small', color: 'gold' }])
+  })
+
   it('deletes the selection, and forgets what an undo replaced', () => {
     const grid = islandGrid()
     grid.buildings = [{ type: 'campsite', x: 5, y: 8 }, { type: 'campsite', x: 15, y: 8 }]

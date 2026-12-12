@@ -29,3 +29,26 @@
 .island-canvas.grabbing {
   cursor: grabbing;
 }
+
+.island-canvas.text {
+  cursor: text;
+}
+
+/* Like a text label of the map. */
+.text-editor {
+  position: fixed;
+  translate: -50% -50%;
+  min-width: 4em;
+  field-sizing: content;
+  height: 1.45em;
+  padding: 0 0.55em;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: var(--cream);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.16em var(--cream), 0 2px 8px rgb(0 0 0 / 0.25);
+  outline: none;
+}

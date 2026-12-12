@@ -5,6 +5,8 @@ import { BRIDGE_TYPES, type Bridge, INCLINE_TYPES, type Incline, type InfraShape
 import { drawBridgeArt, drawMapBridge } from './bridgeArt'
 import { drawInclineArt, drawMapIncline } from './inclineArt'
 import { drawTree } from './treeArt'
+import { textBox } from './drawTexts'
+import type { IslandText } from '@/tools/island/terrain/texts'
 import { type Tree, type TreeType, type TreeVariety, isTreeType } from '@/tools/island/terrain/trees'
 import { CORNER_OFFSET } from '@/tools/island/terrain/rules'
 import { foamCover, SandKind, sandKinds, slopeCover, wetCover } from '@/tools/island/terrain/coast'
@@ -564,6 +566,11 @@ export function drawTreePreview(
 // Outlines the trunk cell only: the rules use that cell, not the crown.
 export function drawTreeHighlight(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, selected: boolean): void {
   strokeHighlight(ctx, x, y, 1, 1, s, selected)
+}
+
+export function drawTextHighlight(ctx: CanvasRenderingContext2D, t: IslandText, s: number, selected: boolean): void {
+  const { x, y, width, height } = textBox(t)
+  strokeHighlight(ctx, x, y, width, height, s, selected)
 }
 
 export function drawMouthHighlight(ctx: CanvasRenderingContext2D, grid: Grid, mouth: Mouth, s: number, selected: boolean): void {

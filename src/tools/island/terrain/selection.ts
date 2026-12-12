@@ -3,9 +3,10 @@ import type { Grid } from './grid'
 import { canPlaceBridge, canPlaceIncline } from './infraPlacement'
 import { type Bridge, type Incline, type Point, bridgeCells, inclineCells, toAxis } from './infrastructure'
 import type { Mouth } from './mouths'
+import type { IslandText } from './texts'
 import { type Tree, canPlaceTree, isTreeType } from './trees'
 
-type Movable = Building | Bridge | Incline | Tree
+type Movable = Building | Bridge | Incline | Tree | IslandText
 
 // By reference: an undo replaces the objects, so they drop out.
 // A mouth is picked only by a click, alone, and never moves.
@@ -16,7 +17,7 @@ export function isTree(item: Selection[number]): item is Tree {
 }
 
 function allPlaced(grid: Grid): Selection {
-  return [...grid.buildings, ...grid.bridges, ...grid.inclines, ...grid.trees, ...grid.mouths]
+  return [...grid.buildings, ...grid.bridges, ...grid.inclines, ...grid.trees, ...grid.texts, ...grid.mouths]
 }
 
 export function liveSelection(grid: Grid, selection: Selection): Selection {
@@ -32,6 +33,8 @@ export function selectInRect(grid: Grid, [ax, ay]: Point, [bx, by]: Point): Sele
     ...grid.bridges.filter((b) => bridgeCells(b).some(({ x, y }) => overlaps(x, y))),
     ...grid.inclines.filter((i) => inclineCells(i).some(([x, y]) => overlaps(x, y))),
     ...grid.trees.filter((t) => overlaps(t.x, t.y)),
+    // By the middle of the label: its width depends on the font.
+    ...grid.texts.filter((t) => t.x > x0 && t.x < x1 && t.y > y0 && t.y < y1),
   ]
 }
 
@@ -46,6 +49,12 @@ export function clampMove(grid: Grid, selection: Selection, dx: number, dy: numb
     if (!selection.includes(t)) continue
     dx = Math.min(grid.width - 1 - t.x, Math.max(-t.x, dx))
     dy = Math.min(grid.height - 1 - t.y, Math.max(-t.y, dy))
+  }
+  for (const t of grid.texts) {
+    if (!selection.includes(t)) continue
+    // Whole cells: the buildings and trees of the group move with it.
+    dx = Math.min(Math.floor(grid.width - t.x), Math.max(Math.ceil(-t.x), dx))
+    dy = Math.min(Math.floor(grid.height - t.y), Math.max(Math.ceil(-t.y), dy))
   }
   return [dx, dy]
 }
@@ -62,10 +71,11 @@ export function moveSelection(grid: Grid, selection: Selection, dx: number, dy: 
   })
   grid.inclines = grid.inclines.map((i) => (selection.includes(i) ? keep({ ...i, x: i.x + dx, y: i.y + dy }) : i))
   grid.trees = grid.trees.map((t) => (selection.includes(t) ? keep({ ...t, x: t.x + dx, y: t.y + dy }) : t))
+  grid.texts = grid.texts.map((t) => (selection.includes(t) ? keep({ ...t, x: t.x + dx, y: t.y + dy }) : t))
   return moved
 }
 
-export function refusedInSelection(grid: Grid, selection: Selection, free = false): Movable[] {
+export function refusedInSelection(grid: Grid, selection: Selection, free = false): Exclude<Movable, IslandText>[] {
   return [
     ...grid.buildings.filter((b, i) => selection.includes(b) && !canPlaceBuilding(grid, b.type, b.x, b.y, i, free)),
     ...grid.bridges.filter((b, i) => selection.includes(b) && !canPlaceBridge(grid, b, i, free)),
@@ -79,5 +89,6 @@ export function removeSelection(grid: Grid, selection: Selection): void {
   grid.bridges = grid.bridges.filter((b) => !selection.includes(b))
   grid.inclines = grid.inclines.filter((b) => !selection.includes(b))
   grid.trees = grid.trees.filter((t) => !selection.includes(t))
+  grid.texts = grid.texts.filter((t) => !selection.includes(t))
   grid.mouths = grid.mouths.filter((m) => !selection.includes(m))
 }

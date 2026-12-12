@@ -230,7 +230,6 @@ export const fr = {
     notFound: 'Page introuvable',
     apps: 'Applications',
     allApps: 'Toutes les applications',
-    islandPlanner: 'Planificateur d’île',
   },
   start: {
     title: 'Nouvelle île',

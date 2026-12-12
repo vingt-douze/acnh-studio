@@ -120,10 +120,7 @@ export function Hub({ notFound = false }: { notFound?: boolean }) {
             }}
           >
             <IslandStudioIcon />
-            <span className="hub-app-name">
-              Island Studio
-              <span className="hub-app-description">{t('hub.islandPlanner')}</span>
-            </span>
+            <span className="hub-app-name">Island Studio</span>
           </Link>
         </nav>
         <BubbleDrops />

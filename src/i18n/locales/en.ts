@@ -230,7 +230,6 @@ export const en = {
     notFound: 'Page not found',
     apps: 'Apps',
     allApps: 'All apps',
-    islandPlanner: 'Island planner',
   },
   start: {
     title: 'New island',

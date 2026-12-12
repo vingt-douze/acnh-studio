@@ -1,6 +1,6 @@
 import { watch } from 'node:fs'
-import { readFile, rename, writeFile } from 'node:fs/promises'
-import { basename, dirname } from 'node:path'
+import { copyFile, readFile, rename, writeFile } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
@@ -66,8 +66,17 @@ function islandStorage(): Plugin {
   }
 }
 
+// Vercel serves 404.html with a 404 status: an unknown URL still shows the hub.
+function notFoundPage(): Plugin {
+  return {
+    name: 'not-found-page',
+    apply: 'build',
+    writeBundle: ({ dir = 'dist' }) => copyFile(join(dir, 'index.html'), join(dir, '404.html')),
+  }
+}
+
 export default defineConfig(({ isPreview }) => ({
-  plugins: [react(), !process.env.VITEST && islandStorage()],
+  plugins: [react(), !process.env.VITEST && islandStorage(), notFoundPage()],
   appType: isPreview ? 'mpa' : 'spa',
   resolve: { tsconfigPaths: true },
   server: { watch: { ignored: ['**/data/**'] } },

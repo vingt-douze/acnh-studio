@@ -169,6 +169,23 @@ describe('a free cell all around a tree', () => {
     expect(canPlaceTree(grid, 'hardwood', 8, 7)).toBe(true)
   })
 
+  it('allows a corner half a cell wide, its other half a lower cliff or water', () => {
+    const grid = islandGrid()
+    grid.shapes[at(6, 4)] = Shape.SW
+    expect(canPlaceTree(grid, 'hardwood', 5, 5)).toBe(true)
+    grid.levels[at(6, 4)] = 2
+    expect(treeRefusal(grid, 'hardwood', 5, 5)).toBe('crowded')
+    grid.levels[at(6, 4)] = 1
+    grid.shapes[at(6, 4)] = Shape.Full
+    grid.water[at(6, 4)] = Water.NE
+    expect(canPlaceTree(grid, 'hardwood', 5, 5)).toBe(true)
+    grid.water[at(6, 4)] = Water.SW
+    expect(treeRefusal(grid, 'hardwood', 5, 5)).toBe('crowded')
+    grid.water[at(6, 4)] = Water.Dry
+    grid.shapes[at(6, 5)] = Shape.SW
+    expect(treeRefusal(grid, 'hardwood', 5, 5)).toBe('crowded')
+  })
+
   it('refuses a tree at the edge of the grid', () => {
     const grid = islandGrid()
     expect(treeRefusal(grid, 'hardwood', 0, 5)).toBe('crowded')
@@ -276,16 +293,42 @@ describe('fruit trees, bamboo and bushes', () => {
 })
 
 describe('weeds, crops and flowers', () => {
-  it('plants them on grass, not on the beach, a path or level 3', () => {
+  it('plants them on grass, not on a path or level 3', () => {
     const grid = islandGrid()
     grid.floors[at(8, 4)] = Floor.Dirt
+    grid.floors[at(12, 4)] = Floor.Sand
     grid.levels[at(10, 4)] = 3
     for (const type of ['weeds', 'crops', 'flowers'] as const) {
       expect(canPlaceTree(grid, type, 5, 5)).toBe(true)
-      expect(treeRefusal(grid, type, 5, 18)).toBe('notGrass')
       expect(treeRefusal(grid, type, 8, 4)).toBe('path')
+      expect(treeRefusal(grid, type, 12, 4)).toBe('path')
       expect(treeRefusal(grid, type, 10, 4)).toBe('tooHigh')
     }
+  })
+
+  it('plants weeds and flowers on the beach, not crops', () => {
+    const grid = islandGrid()
+    grid.floors[at(8, 18)] = Floor.Custom
+    grid.beach[at(10, 19)] = Cover.None
+    expect(treeRefusal(grid, 'crops', 5, 18)).toBe('notGrass')
+    for (const type of ['weeds', 'flowers'] as const) {
+      expect(canPlaceTree(grid, type, 5, 18)).toBe(true)
+      expect(treeRefusal(grid, type, 5, 17)).toBe('beachSlope')
+      expect(treeRefusal(grid, type, 8, 18)).toBe('path')
+      expect(treeRefusal(grid, type, 10, 19)).toBe('offIsland')
+    }
+  })
+
+  it('lays a custom design on the beach, not a game path, nor on the slope', () => {
+    const grid = islandGrid()
+    stampFloor(grid, 5, 18, one, Floor.Custom)
+    stampFloor(grid, 7, 18, one, Floor.Stone)
+    stampFloor(grid, 9, 17, one, Floor.Custom)
+    expect([grid.floors[at(5, 18)], grid.floors[at(7, 18)], grid.floors[at(9, 17)]]).toEqual([Floor.Custom, Floor.None, Floor.None])
+    stampShore(grid, 5, 18, one, 'beach', true)
+    expect(grid.floors[at(5, 18)]).toBe(Floor.Custom)
+    stampFloor(grid, 5, 18, one, Floor.None)
+    expect(grid.floors[at(5, 18)]).toBe(Floor.None)
   })
 
   it('fills a bed cell by cell, against a cliff, water, a tree or a bush', () => {

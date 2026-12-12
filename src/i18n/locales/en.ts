@@ -499,11 +499,11 @@ export const en = {
       water: 'Plants cannot grow in water.',
       slope: 'Plants need a full cell, away from rounded cliff corners.',
       path: 'Plants cannot grow on paths, except coconut trees and bamboo on sand paths.',
-      notGrass: 'Only coconut trees can grow on the beach. Other trees, shrubs and plants need island grass.',
+      notGrass: 'Only coconut trees, flowers and weeds can be planted on the beach. Other trees, shrubs and vegetables need island grass.',
       notSand: 'Coconut trees need a beach or a sand path.',
       offIsland: 'Plants need island ground or a beach, away from the sea and rocks.',
       beachSlope: 'Nothing can be placed on the slope between grass and beach.',
-      crowded: 'A tree needs an empty cell all around: no trees, cliffs, water, buildings, bridges or inclines.',
+      crowded: 'A tree needs an empty cell all around: no trees, cliffs, water, buildings, bridges or inclines. In a corner, half a cell is enough at the edge of a cliff or a river.',
     },
     piece: {
       mouth: 'A river mouth occupies this acre: select it and delete it first.',

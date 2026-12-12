@@ -499,11 +499,11 @@ export const fr = {
       water: 'Une plante ne pousse pas dans l’eau.',
       slope: 'Une plante se pose sur une case pleine, pas sur un coin de falaise.',
       path: 'On ne plante pas sur un chemin, sauf un cocotier ou un bambou sur un chemin de sable.',
-      notGrass: 'Seul le cocotier se plante sur la plage : les autres arbres, le buisson et les plantes vont sur l’herbe de l’île.',
+      notGrass: 'Sur la plage, seuls le cocotier, les fleurs et la mauvaise herbe se plantent : les autres arbres, le buisson et le potager vont sur l’herbe de l’île.',
       notSand: 'Un cocotier se plante sur la plage ou sur un chemin de sable.',
       offIsland: 'Une plante se pose sur l’île ou sur la plage, pas dans la mer ni sur les rochers.',
       beachSlope: 'Rien ne se pose sur la pente entre l’herbe et la plage.',
-      crowded: 'Un arbre a besoin d’une case libre tout autour : pas d’arbre, de falaise, d’eau, de bâtiment, de pont ni de rampe.',
+      crowded: 'Un arbre a besoin d’une case libre tout autour : pas d’arbre, de falaise, d’eau, de bâtiment, de pont ni de rampe. Dans un coin, une demi-case suffit au bord d’une falaise ou d’une rivière.',
     },
     piece: {
       mouth: 'Une embouchure occupe cette parcelle : sélectionnez-la et supprimez-la d’abord.',

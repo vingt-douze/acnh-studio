@@ -1,4 +1,5 @@
 import type { Brush } from './brush'
+import { SandKind, sandKindAt } from './coast'
 import { type Corner, type Grid, Cover, Floor, Shape, Water, inBounds } from './grid'
 import { infraMask, isUnderInfra } from './infrastructure'
 import { treeMask } from './trees'
@@ -12,8 +13,10 @@ type FloorCell = { floor: Floor; shape: Shape }
 const NO_FLOOR: FloorCell = { floor: Floor.None, shape: Shape.Full }
 
 // No floor on a cliff diagonal. No floor on water either, even on the dry half of a corner,
-// nor off the island.
-function canHoldFloor(grid: Grid, i: number): boolean {
+// nor off the island. A custom design also lies on the beach, but not on its slope (a player's report).
+function canHoldFloor(grid: Grid, i: number, floor: Floor): boolean {
+  if (floor === Floor.Custom && grid.island[i] === Cover.None && grid.beach[i] === Cover.Full &&
+    grid.rocks[i] === Cover.None && sandKindAt(grid, i) !== SandKind.Slope) return true
   return grid.shapes[i] === Shape.Full && grid.water[i] === Water.Dry && grid.levels[i] <= MAX_FLOOR_LEVEL &&
     grid.island[i] === Cover.Full
 }
@@ -76,7 +79,7 @@ function fillCorners(grid: Grid): void {
 // needs no support once created, so a corner without support stays.
 export function fixInvalidFloors(grid: Grid): void {
   for (let i = 0; i < grid.floors.length; i++) {
-    if (grid.floors[i] !== Floor.None && !canHoldFloor(grid, i)) setFloor(grid, i, NO_FLOOR)
+    if (grid.floors[i] !== Floor.None && !canHoldFloor(grid, i, grid.floors[i] as Floor)) setFloor(grid, i, NO_FLOOR)
   }
   fillCorners(grid)
 }
@@ -104,7 +107,7 @@ export function stampFloor(grid: Grid, cx: number, cy: number, brush: Brush, flo
     if (!inBounds(grid, x, y)) continue
     const i = y * grid.width + x
     // No path on a bridge or an incline, but the eraser may clear one laid before it. A palm keeps its sand path.
-    if (!canHoldFloor(grid, i) || isUnderInfra(infra?.[i]) || trees?.[i]) continue
+    if (!canHoldFloor(grid, i, floor === Floor.None ? grid.floors[i] as Floor : floor) || isUnderInfra(infra?.[i]) || trees?.[i]) continue
     const before: FloorCell = { floor: grid.floors[i] as Floor, shape: grid.floorShapes[i] as Shape }
     const after = floor === Floor.None ? removeFloor(before, corner) : addFloor(before, floor, corner)
     setFloor(grid, i, after)

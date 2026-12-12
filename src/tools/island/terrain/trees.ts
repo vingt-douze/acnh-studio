@@ -1,10 +1,11 @@
 import { buildingAt, protectedBuildingLevel } from './buildings'
 import { SandKind, sandKindAt } from './coast'
-import { Cover, Floor, type Grid, Shape, Water, inBounds } from './grid'
+import { type Corner, Cover, Floor, type Grid, Shape, Water, inBounds } from './grid'
 import { InfraCell, infraMask, isUnderInfra } from './infrastructure'
+import { CORNER_OFFSET } from './rules'
 
-// `ground`: grass, sand (beach or sand path) or soil (grass or sand path). `space`: a free cell all around,
-// not for the bush and the small plants. `section`: the palette row. Key order is the menu order.
+// `ground`: grass, sand (beach or sand path), soil (grass or sand path) or grassOrBeach. `space`: a free cell
+// all around, not for the bush and the small plants. `section`: the palette row. Key order is the menu order.
 export const TREE_TYPES = {
   hardwood: { nameKey: 'trees.hardwood', shortKey: 'treeShort.hardwood', ground: 'grass', space: true, section: 'trees' },
   cedar: { nameKey: 'trees.cedar', shortKey: 'treeShort.cedar', ground: 'grass', space: true, section: 'trees' },
@@ -12,9 +13,9 @@ export const TREE_TYPES = {
   fruit: { nameKey: 'trees.fruit', shortKey: 'treeShort.fruit', ground: 'grass', space: true, section: 'trees' },
   bamboo: { nameKey: 'trees.bamboo', shortKey: 'treeShort.bamboo', ground: 'soil', space: true, section: 'trees' },
   bush: { nameKey: 'trees.bush', shortKey: 'treeShort.bush', ground: 'grass', space: false, section: 'trees' },
-  weeds: { nameKey: 'trees.weeds', shortKey: 'treeShort.weeds', ground: 'grass', space: false, section: 'plants' },
+  weeds: { nameKey: 'trees.weeds', shortKey: 'treeShort.weeds', ground: 'grassOrBeach', space: false, section: 'plants' },
   crops: { nameKey: 'trees.crops', shortKey: 'treeShort.crops', ground: 'grass', space: false, section: 'plants' },
-  flowers: { nameKey: 'trees.flowers', shortKey: 'treeShort.flowers', ground: 'grass', space: false, section: 'plants' },
+  flowers: { nameKey: 'trees.flowers', shortKey: 'treeShort.flowers', ground: 'grassOrBeach', space: false, section: 'plants' },
 } as const
 
 export type TreeType = keyof typeof TREE_TYPES
@@ -121,29 +122,57 @@ function groundRefusal(grid: Grid, type: TreeType, i: number, free: boolean): Tr
   const sandPath = grid.floors[i] === Floor.Sand && grid.floorShapes[i] === Shape.Full
   const beach = grid.island[i] === Cover.None && grid.beach[i] === Cover.Full && grid.rocks[i] === Cover.None
   if (beach && sandKindAt(grid, i) === SandKind.Slope) return 'beachSlope'
-  if ((free || ground === 'sand') && beach) return undefined
-  if (grid.island[i] !== Cover.Full) return free ? 'offIsland' : ground === 'sand' ? 'notSand' : 'notGrass'
+  // On the beach, the one floor is a custom design: nothing is planted on it.
+  if ((free || ground === 'sand' || ground === 'grassOrBeach') && beach) return !free && grid.floors[i] !== Floor.None ? 'path' : undefined
+  if (grid.island[i] !== Cover.Full) {
+    return free || ground === 'grassOrBeach' ? 'offIsland' : ground === 'sand' ? 'notSand' : 'notGrass'
+  }
   if (grid.water[i] !== Water.Dry) return 'water'
   if (grid.shapes[i] !== Shape.Full) return 'slope'
   if (free) return undefined
-  if (grid.floors[i] !== Floor.None && !(sandPath && ground !== 'grass')) return 'path'
+  if (grid.floors[i] !== Floor.None && !(sandPath && (ground === 'sand' || ground === 'soil'))) return 'path'
   if (ground === 'sand' && !sandPath) return 'notSand'
+}
+
+function pointsAt(corner: Corner, dx: number, dy: number): boolean {
+  const [cx, cy] = CORNER_OFFSET[corner]
+  return cx === dx && cy === dy
+}
+
+// A corner of the 3×3 may be half a cell (reported by a player, not tested here): a cliff diagonal whose
+// high half faces the tree, so its low half is the cliff below, or water whose triangle faces away from the tree.
+function isHalfOpen(grid: Grid, i: number, dx: number, dy: number): boolean {
+  const shape = grid.shapes[i] as Shape
+  const water = grid.water[i] as Water
+  if (shape !== Shape.Full) return pointsAt(shape, -dx, -dy)
+  return water !== Water.Dry && water !== Water.Full && pointsAt(water, dx, dy)
 }
 
 // Open ground at the tree's level, grass or beach, with or without a path. A cliff, water, the ocean, the rocks,
 // another tree, a building, a bridge or an incline takes the space. A bush does not.
-function isFreeAround(grid: Grid, x: number, y: number, level: number, skip: number, infra: Uint8Array | undefined): boolean {
-  if (!inBounds(grid, x, y)) return false
-  const i = y * grid.width + x
+function isFreeAround(
+  grid: Grid,
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  skip: number,
+  infra: Uint8Array | undefined,
+): boolean {
+  const [ax, ay] = [x + dx, y + dy]
+  if (!inBounds(grid, ax, ay)) return false
+  const i = ay * grid.width + ax
   const ground = grid.island[i] === Cover.Full ||
     (grid.island[i] === Cover.None && grid.beach[i] === Cover.Full && grid.rocks[i] === Cover.None)
-  return ground && grid.levels[i] === level && grid.shapes[i] === Shape.Full && grid.water[i] === Water.Dry &&
-    !isUnderInfra(infra?.[i]) && buildingAt(grid, x, y) < 0 &&
-    !grid.trees.some((t, n) => n !== skip && t.x === x && t.y === y && needsSpace(t))
+  const open = (grid.shapes[i] === Shape.Full && grid.water[i] === Water.Dry) || (dx !== 0 && dy !== 0 && isHalfOpen(grid, i, dx, dy))
+  return ground && open && grid.levels[i] === grid.levels[y * grid.width + x] &&
+    !isUnderInfra(infra?.[i]) && buildingAt(grid, ax, ay) < 0 &&
+    !grid.trees.some((t, n) => n !== skip && t.x === ax && t.y === ay && needsSpace(t))
 }
 
 /**
  * Hardwood and cedar on full, dry grass of the island, palm on a full beach cell or a full sand path. No path.
+ * Weeds and flowers on grass or the beach (a player's report, not tested here).
  * One tree per cell, never on a building, a bridge or an incline. Never on the row in front of a building
  * or the 2 cells in front of an incline. The 8 cells around are free, open ground at the same level.
  * Level 2 at most. A bush, weeds, crops or flowers need no free cell around them.
@@ -164,7 +193,7 @@ export function treeRefusal(grid: Grid, type: TreeType, x: number, y: number, sk
   if (!TREE_TYPES[type].space) return undefined
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
-      if ((dx || dy) && !isFreeAround(grid, x + dx, y + dy, grid.levels[i], skip, infra)) return 'crowded'
+      if ((dx || dy) && !isFreeAround(grid, x, y, dx, dy, skip, infra)) return 'crowded'
     }
   }
 }

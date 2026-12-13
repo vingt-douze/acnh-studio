@@ -1,8 +1,15 @@
 .text-sample {
-  padding: 0.1em 0.45em 0.15em;
   font-weight: 800;
   line-height: 1;
   color: var(--cream);
-  border-radius: 999px;
-  box-shadow: 0 0 0 2px var(--cream);
+  -webkit-text-stroke: 0.24em #4e3b2a;
+  paint-order: stroke fill;
+}
+
+.text-tile {
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  /* The level 2 grass of the map. */
+  background-color: #45a140;
 }

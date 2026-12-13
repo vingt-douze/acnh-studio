@@ -1,10 +1,11 @@
-import { type IslandText, TEXT_COLORS, TEXT_SIZES } from '@/tools/island/terrain/texts'
+import { type IslandText, TEXT_SIZES } from '@/tools/island/terrain/texts'
 
-const CREAM = '#fffae4'
-// In letter heights, like the name tags of the app.
-const PAD_X = 0.55
-const LABEL_HEIGHT = 1.45
-const OUTLINE = 0.16
+// Light letters with a dark outline, like the labels of a game map: they read on grass and on water.
+const FILL = '#fffae4'
+const OUTLINE_COLOR = '#4e3b2a'
+// In letter heights. The stroke is centred on the letter edge, so half of it shows.
+const OUTLINE = 0.24
+const LINE_HEIGHT = 1.2
 const MEASURE_SIZE = 100
 
 let measurer: CanvasRenderingContext2D | null | undefined
@@ -26,8 +27,8 @@ export type TextBox = { x: number; y: number; width: number; height: number }
 // In cells, outline included.
 export function textBox(t: IslandText): TextBox {
   const h = TEXT_SIZES[t.size]
-  const width = (lettersWidth(t.text) + 2 * PAD_X + 2 * OUTLINE) * h
-  const height = (LABEL_HEIGHT + 2 * OUTLINE) * h
+  const width = (lettersWidth(t.text) + OUTLINE) * h
+  const height = (LINE_HEIGHT + OUTLINE) * h
   return { x: t.x - width / 2, y: t.y - height / 2, width, height }
 }
 
@@ -44,22 +45,17 @@ export function drawTexts(ctx: CanvasRenderingContext2D, texts: IslandText[], s:
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = OUTLINE_COLOR
+  ctx.fillStyle = FILL
   for (const t of texts) {
     const h = TEXT_SIZES[t.size] * s
-    const width = (lettersWidth(t.text) + 2 * PAD_X) * h
-    const height = LABEL_HEIGHT * h
-    const [x, y] = [t.x * s, t.y * s]
-    ctx.beginPath()
-    ctx.roundRect(x - width / 2, y - height / 2, width, height, height / 2)
-    ctx.lineWidth = 2 * OUTLINE * h
-    ctx.strokeStyle = CREAM
-    ctx.stroke()
-    ctx.fillStyle = TEXT_COLORS[t.color].fill
-    ctx.fill()
-    ctx.fillStyle = CREAM
-    ctx.font = font(h)
     // Nunito sits a little high on the middle line.
-    ctx.fillText(t.text, x, y + 0.06 * h)
+    const [x, y] = [t.x * s, t.y * s + 0.06 * h]
+    ctx.font = font(h)
+    ctx.lineWidth = OUTLINE * h
+    ctx.strokeText(t.text, x, y)
+    ctx.fillText(t.text, x, y)
   }
   ctx.restore()
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { TEXT_COLORS, TEXT_SIZE_ORDER, type TextStyle, stepTextSize } from '@/tools/island/terrain/texts'
+import { TEXT_SIZE_ORDER, type TextStyle, stepTextSize } from '@/tools/island/terrain/texts'
 import { Tip } from '@/tools/island/ui/Tip'
 import './TextSide.css'
 
@@ -30,7 +30,7 @@ export function TextSide({ style, onChange }: Props) {
         <Tip label={t('textPicker.smaller')} shortcut="^ / [" />
       </button>
       <span className="shape brush-current building-side" role="img" aria-label={t('textPicker.currentSize', { size: sizeName })}>
-        <span className="text-sample" style={{ background: TEXT_COLORS[style.color].fill, fontSize: SAMPLE_SIZES[index] }}>Aa</span>
+        <span className="text-sample" style={{ fontSize: SAMPLE_SIZES[index] }}>Aa</span>
         <span className="brush-dimensions">{sizeName}</span>
       </span>
       <button

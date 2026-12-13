@@ -1,35 +1,24 @@
 import { useTranslation } from 'react-i18next'
-import { TEXT_COLORS, type TextColor, type TextStyle } from '@/tools/island/terrain/texts'
-import { Tip } from '@/tools/island/ui/Tip'
+import './TextSide.css'
 
 type Props = {
-  style: TextStyle
-  onChange: (style: Partial<TextStyle>) => void
+  writing: boolean
+  onPick: () => void
 }
 
-export function TextPicker({ style, onChange }: Props) {
+// One section of the Décor sub-tab. The other decor items will add their own.
+export function TextPicker({ writing, onPick }: Props) {
   const { t } = useTranslation()
   return (
     <section className="menu-section">
-      <h2 className="menu-label">{t('textPicker.color')}</h2>
-      <div className="levels tile-grid floors">
-        {(Object.keys(TEXT_COLORS) as TextColor[]).map((color, i) => {
-          const { fill, nameKey } = TEXT_COLORS[color]
-          return (
-            <button
-              key={color}
-              type="button"
-              className="level"
-              aria-pressed={color === style.color}
-              aria-label={t(nameKey)}
-              onClick={() => onChange({ color })}
-            >
-              <span className="level-tile floor-tile" style={{ backgroundColor: fill }} />
-              <span className="level-label">{t(nameKey)}</span>
-              <Tip label={t(nameKey)} shortcut={String(i + 1)} />
-            </button>
-          )
-        })}
+      <h2 className="menu-label">{t('textPicker.texts')}</h2>
+      <div className="levels tile-grid">
+        <button type="button" className="level" aria-pressed={writing} onClick={onPick}>
+          <span className="level-tile floor-tile text-tile" aria-hidden="true">
+            <span className="text-sample">Aa</span>
+          </span>
+          <span className="level-label">{t('textPicker.text')}</span>
+        </button>
       </div>
     </section>
   )

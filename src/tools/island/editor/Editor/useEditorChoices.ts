@@ -8,7 +8,7 @@ import { COAST_PIECE_DEFS } from '@/tools/island/terrain/coastCatalog'
 import { COAST_FILTERS, type CoastFilter } from '@/tools/island/terrain/coastTemplates'
 import { Floor } from '@/tools/island/terrain/grid'
 import { BRIDGE_TYPES, DEFAULT_INFRA, INCLINE_TYPES, type InfraOptions, pickInfraType } from '@/tools/island/terrain/infrastructure'
-import { type TextStyle, isTextColor, isTextSize } from '@/tools/island/terrain/texts'
+import { type TextStyle, isTextSize } from '@/tools/island/terrain/texts'
 import { type TreeChoice, type TreeType, isCrop, isFlowerColor, isFruit, isTreeType } from '@/tools/island/terrain/trees'
 
 type ViewOptions = { lines: GridLines; mode: RenderMode; overlay: boolean; margins: boolean; minimap: boolean; free: boolean; wheelZoomModifier: WheelZoomModifier }
@@ -51,8 +51,8 @@ export function useEditorChoices() {
     return saved === 'texts' ? saved : 'trees'
   })
   const [textStyle, setTextStyle] = useState<TextStyle>(() => {
-    const { textSize, textColor } = window.history.state?.islandPalette ?? {}
-    return { size: isTextSize(textSize) ? textSize : 'medium', color: isTextColor(textColor) ? textColor : 'gold' }
+    const saved: unknown = window.history.state?.islandPalette?.textSize
+    return { size: isTextSize(saved) ? saved : 'medium' }
   })
   const [floor, setFloor] = useState<Floor>(() => {
     const saved: unknown = window.history.state?.islandPalette?.floor
@@ -133,7 +133,7 @@ export function useEditorChoices() {
       ...window.history.state,
       islandView: view,
       islandInfraKind: infra.kind,
-      islandPalette: { level, floor, building, house, tree, ...choice, coastTemplate, coastFilter, terrainCategory, toolCategory, objectsCategory, textSize: textStyle.size, textColor: textStyle.color, bridge: infra.bridge, incline: infra.incline, brushSize: brush.size, brushRounded: brush.rounded },
+      islandPalette: { level, floor, building, house, tree, ...choice, coastTemplate, coastFilter, terrainCategory, toolCategory, objectsCategory, textSize: textStyle.size, bridge: infra.bridge, incline: infra.incline, brushSize: brush.size, brushRounded: brush.rounded },
       islandTool: tool,
     }, '')
   }, [view, level, floor, building, house, tree, choice, coastTemplate, coastFilter, terrainCategory, toolCategory, objectsCategory, textStyle, infra.kind, infra.bridge, infra.incline, tool, brush.size, brush.rounded])

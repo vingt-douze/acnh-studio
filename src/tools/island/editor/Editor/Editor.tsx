@@ -37,7 +37,7 @@ import { rotateInfra, stepBridgeSize } from '@/tools/island/terrain/infrastructu
 import { type Snapshot, createHistory, record, redo, restore, snapshot, undo } from '@/tools/island/terrain/history'
 import { readPicture } from '@/tools/island/import/readPicture'
 import { cropOverlay } from '@/tools/island/import/overlay'
-import { TEXT_COLORS, type TextColor, type TextStyle, stepTextSize } from '@/tools/island/terrain/texts'
+import { type TextStyle, stepTextSize } from '@/tools/island/terrain/texts'
 import { TREE_SHORTCUTS, stepChoice } from '@/tools/island/terrain/trees'
 import { type Imported, download, isJson, readImport } from './islandFiles'
 import { useEditorChoices } from './useEditorChoices'
@@ -376,10 +376,6 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
         }
         else if (category === 'trees') {
           if (n <= TREE_SHORTCUTS.length) pickTree(TREE_SHORTCUTS[n - 1])
-        }
-        else if (category === 'texts') {
-          const colors = Object.keys(TEXT_COLORS) as TextColor[]
-          if (n <= colors.length) changeTextStyle({ color: colors[n - 1] })
         }
         else if (n <= 3) selectLevel(n)
         return

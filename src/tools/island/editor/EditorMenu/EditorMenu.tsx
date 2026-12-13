@@ -147,7 +147,7 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome, onTextSt
               <TextSide style={textStyle} onChange={onTextStyle} />
             </section>
             {objectTabs}
-            <TextPicker style={textStyle} onChange={onTextStyle} />
+            <TextPicker writing={tool === 'brush'} onPick={() => chooseTool('brush')} />
           </>
         )}
         {category === 'infrastructure' && (

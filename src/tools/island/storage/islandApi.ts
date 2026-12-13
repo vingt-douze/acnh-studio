@@ -18,7 +18,7 @@ import {
   INCLINE_TYPES,
   type Incline,
 } from '@/tools/island/terrain/infrastructure'
-import { type IslandText, cleanText, isTextColor, isTextSize, textPosition } from '@/tools/island/terrain/texts'
+import { type IslandText, cleanText, isTextSize, textPosition } from '@/tools/island/terrain/texts'
 import { type Tree, isCrop, isFlowerColor, isFruit, isTreeType } from '@/tools/island/terrain/trees'
 import { getItem, listKeys, setItem, updateIslandFile } from './store'
 import { announceIslandChange } from './islandChanges'
@@ -216,9 +216,9 @@ function loadTexts(values: unknown[]): IslandText[] {
   for (const value of values) {
     const t = value as IslandText
     const text = typeof t?.text === 'string' ? cleanText(t.text) : ''
-    if (!text || !Number.isFinite(t.x) || !Number.isFinite(t.y) || !isTextSize(t.size) || !isTextColor(t.color)) continue
+    if (!text || !Number.isFinite(t.x) || !Number.isFinite(t.y) || !isTextSize(t.size)) continue
     const [x, y] = textPosition(GRID_WIDTH, GRID_HEIGHT, t.x, t.y)
-    texts.push({ x, y, text, size: t.size, color: t.color })
+    texts.push({ x, y, text, size: t.size })
   }
   return texts
 }

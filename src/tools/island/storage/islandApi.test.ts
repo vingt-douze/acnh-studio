@@ -323,22 +323,22 @@ describe('islandApi', () => {
   it('saves and loads the texts, and drops broken ones', async () => {
     stubApi()
     const grid = createGrid()
-    grid.texts = [{ x: 12.5, y: 30.125, text: 'Plage', size: 'large', color: 'teal' }]
+    grid.texts = [{ x: 12.5, y: 30.125, text: 'Plage', size: 'large' }]
     await save(grid)
     expect((await load()).texts).toEqual(grid.texts)
 
     stubApi({
       ...islandFile(createGrid()),
       texts: [
-        { x: -4, y: 10.03, text: '  Port  ', size: 'small', color: 'red' },
-        { x: 10, y: 10, text: '   ', size: 'small', color: 'red' },
-        { x: 10, y: 10, text: 'A', size: 'huge', color: 'red' },
-        { x: 10, y: 10, text: 'A', size: 'small', color: 'toString' },
-        { x: '10', y: 10, text: 'A', size: 'small', color: 'red' },
+        { x: -4, y: 10.03, text: '  Port  ', size: 'small' },
+        { x: 10, y: 10, text: '   ', size: 'small' },
+        { x: 10, y: 10, text: 'A', size: 'huge' },
+        { x: 10, y: 10, text: 'A', size: 'toString' },
+        { x: '10', y: 10, text: 'A', size: 'small' },
         null,
       ],
     })
-    expect((await load()).texts).toEqual([{ x: 0, y: 10, text: 'Port', size: 'small', color: 'red' }])
+    expect((await load()).texts).toEqual([{ x: 0, y: 10, text: 'Port', size: 'small' }])
 
     const { texts: _, ...older } = islandFile(createGrid())
     stubApi(older)

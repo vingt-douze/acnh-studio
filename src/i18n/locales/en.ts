@@ -181,8 +181,8 @@ export const en = {
     larger: 'Larger text',
     currentSize: '{{size}} text',
     sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
-    color: 'Color',
-    colors: { gold: 'Gold', brown: 'Brown', green: 'Green', teal: 'Teal', blue: 'Blue', red: 'Red' },
+    texts: 'Texts',
+    text: 'Text',
     edit: 'Text',
   },
   infraPicker: {

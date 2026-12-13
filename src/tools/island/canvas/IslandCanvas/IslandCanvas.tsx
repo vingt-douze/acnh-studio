@@ -77,7 +77,7 @@ import {
   removeSelection,
   selectInRect,
 } from '@/tools/island/terrain/selection'
-import { type IslandText, TEXT_COLORS, TEXT_MAX_LENGTH, TEXT_SIZES, type TextStyle, cleanText, textPosition } from '@/tools/island/terrain/texts'
+import { type IslandText, TEXT_MAX_LENGTH, TEXT_SIZES, type TextStyle, cleanText, textPosition } from '@/tools/island/terrain/texts'
 import { type TreeType, type TreeVariety, canPlaceTree, placeTree, treeAt, treeRefusal } from '@/tools/island/terrain/trees'
 import { stampWater } from '@/tools/island/terrain/water'
 import { buildingRefusalMessage, infraRefusalMessage, pieceRefusalMessage, treeRefusalMessage } from '@/tools/island/editor/refusalMessages'
@@ -1322,7 +1322,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     const old = grid.texts[open.index]
     if (text === undefined || (!old && !text) || old?.text === text) return
     onStrokeStart()
-    if (!old) grid.texts = [...grid.texts, { x: open.x, y: open.y, text, size: open.size, color: open.color }]
+    if (!old) grid.texts = [...grid.texts, { x: open.x, y: open.y, text, size: open.size }]
     else if (text) grid.texts = grid.texts.map((t, i) => (i === open.index ? { ...t, text } : t))
     else grid.texts = grid.texts.filter((_, i) => i !== open.index)
     selection.current = old && text ? [grid.texts[open.index]] : []
@@ -1336,7 +1336,7 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
     const index = textAt(grid.texts, ...pointerPosition(e))
     if (index < 0 || busy()) return
     const t = grid.texts[index]
-    openEditor({ index, x: t.x, y: t.y, size: t.size, color: t.color })
+    openEditor({ index, x: t.x, y: t.y, size: t.size })
   }
 
   function dragInfraAt(at: Point): boolean {
@@ -1423,7 +1423,6 @@ export function IslandCanvas({ ref, initialView, grid, level, category, floor, b
             left: view.current.x + editing.x * view.current.cellSize,
             top: view.current.y + editing.y * view.current.cellSize,
             fontSize: Math.max(MIN_EDITOR_FONT, TEXT_SIZES[editing.size] * view.current.cellSize),
-            background: TEXT_COLORS[editing.color].fill,
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') commitText()

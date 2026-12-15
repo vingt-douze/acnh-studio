@@ -135,7 +135,7 @@ export function stampBrush(
 
 export type Tool = 'brush' | 'eraser'
 export type ActiveTool = Tool | 'cursor'
-export type Category = 'terrain' | 'water' | 'rock' | 'tallRock' | 'rockSlope' | 'sand' | 'coastTemplate' | 'floor' | 'buildings' | 'infrastructure' | 'trees' | 'texts'
+export type Category = 'terrain' | 'water' | 'rock' | 'tallRock' | 'rockSlope' | 'sand' | 'coastTemplate' | 'floor' | 'buildings' | 'infrastructure' | 'trees' | 'texts' | 'fences'
 
 // The brush only raises terrain up to `level`. The eraser only lowers the cells
 // whose top is at `level`, by one level. Neither touches the other levels.

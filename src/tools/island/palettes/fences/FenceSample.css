@@ -1,0 +1,17 @@
+.fence-sample {
+  width: 26px;
+  height: 26px;
+  stroke-linecap: round;
+}
+
+.fence-tile {
+  display: grid;
+  place-items: center;
+  /* The level 2 grass of the map. */
+  background-color: #45a140;
+}
+
+.fence-tile .fence-sample {
+  width: 40px;
+  height: 40px;
+}

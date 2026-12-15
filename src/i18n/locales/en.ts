@@ -185,6 +185,20 @@ export const en = {
     text: 'Text',
     edit: 'Text',
   },
+  fencePicker: {
+    fences: 'Fences',
+    material: 'Material and orientation',
+    previous: 'Previous material',
+    next: 'Next material',
+    current: '{{material}} fence, {{axis}}. Rotate',
+  },
+  fences: {
+    wood: 'Wood',
+    stone: 'Stone',
+    metal: 'Metal',
+    bamboo: 'Bamboo',
+    hedge: 'Hedge',
+  },
   infraPicker: {
     bridge: 'Bridges',
     incline: 'Inclines',
@@ -489,6 +503,7 @@ export const en = {
       overlap: 'Another building already occupies this spot.',
       onInfrastructure: 'A bridge or incline is in the way: a building cannot cover it.',
       tree: 'A tree is in the way: move or remove it, including in front of the entrance.',
+      fence: 'A fence is in the way: move or remove it.',
       offIsland: 'The building must be entirely on the island or the beach, away from rocks and the sea.',
       mixedGround: 'The building must be entirely on grass or entirely on sand.',
       water: 'Water is in the way: the ground under the building must be dry.',
@@ -499,7 +514,7 @@ export const en = {
     },
     infra: {
       outside: 'This extends beyond the island boundaries.',
-      taken: 'A building, tree, bridge or incline already occupies this spot.',
+      taken: 'A building, tree, fence, bridge or incline already occupies this spot.',
       notAcross: 'A bridge must span a river of the right width, between flat banks at the same level.',
       noAccess: 'Each end of the bridge needs 2 rows of flat ground for access.',
       tooHigh: 'No incline reaches level 3 in the game.',
@@ -509,7 +524,7 @@ export const en = {
     },
     tree: {
       outside: 'The plant must stay within the island boundaries.',
-      taken: 'A plant, building, bridge or incline already occupies this cell.',
+      taken: 'A plant, fence, building, bridge or incline already occupies this cell.',
       blocksAccess: 'A plant cannot block a building entrance or the foot of an incline.',
       tooHigh: 'Level 3 cannot be reached on foot in the game: nothing can be planted there.',
       water: 'Plants cannot grow in water.',
@@ -520,6 +535,14 @@ export const en = {
       offIsland: 'Plants need island ground or a beach, away from the sea and rocks.',
       beachSlope: 'Nothing can be placed on the slope between grass and beach.',
       crowded: 'A tree needs an empty cell all around: no trees, cliffs, water, buildings, bridges or inclines. In a corner, half a cell is enough at the edge of a cliff or a river.',
+    },
+    fence: {
+      outside: 'The fence must stay within the island limits.',
+      taken: 'A fence, plant, building, bridge or incline already occupies this cell.',
+      water: 'A fence cannot go in water.',
+      slope: 'A fence goes on a full cell, not on a cliff corner.',
+      offIsland: 'A fence goes on the island or the beach, not in the sea or on rocks.',
+      beachSlope: 'Nothing can be placed on the slope between grass and beach.',
     },
     piece: {
       mouth: 'A river mouth occupies this acre: select it and delete it first.',

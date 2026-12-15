@@ -9,6 +9,8 @@ import { BuildingSide } from '@/tools/island/palettes/buildings/BuildingSide'
 import { CategoryPicker } from '@/tools/island/palettes/CategoryPicker/CategoryPicker'
 import { CoastGallery } from '@/tools/island/palettes/coast/CoastGallery/CoastGallery'
 import { CoastTemplateSide } from '@/tools/island/palettes/coast/CoastTemplateSide'
+import { FencePicker } from '@/tools/island/palettes/fences/FencePicker'
+import { FenceSide } from '@/tools/island/palettes/fences/FenceSide'
 import { FloorPicker } from '@/tools/island/palettes/floor/FloorPicker'
 import { InfraPicker } from '@/tools/island/palettes/infra/InfraPicker'
 import { Palette } from '@/tools/island/palettes/Palette'
@@ -35,20 +37,20 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome, onTextSt
   // Only the phone layout folds the panel away.
   const [open, setOpen] = useState(true)
   const {
-    level, category, terrainCategory, toolCategory, objectsCategory, textStyle, floor, setBuildingTile, house, building, tree, choice, coastTemplate,
+    level, category, terrainCategory, toolCategory, objectsCategory, decorCategory, textStyle, fence, floor, setBuildingTile, house, building, tree, choice, coastTemplate,
     coastFilter, setCoastFilter, canErase, infra, setInfra, tool, brush, setBrush, view: { free }, selectCategory, selectLevel,
-    pickCoastTemplate, pickFloor, pickBuilding, pickHouse, pickTree, pickChoice, pickInfra, chooseTool,
+    pickCoastTemplate, pickFloor, pickBuilding, pickHouse, pickTree, pickChoice, pickFence, pickInfra, chooseTool,
   } = choices
   const tab =
-    category === 'texts' ? 'trees'
+    category === 'texts' || category === 'fences' ? 'trees'
       : category === 'floor' || category === 'buildings' || category === 'infrastructure' || category === 'trees' ? category
         : 'terrain'
   const templates = category === 'coastTemplate'
   const objectTabs = (
     <div className="sub-tabs" role="tablist" aria-label={t('tabs.trees')}>
-      {(['trees', 'texts'] as const).map((kind) => (
-        <button key={kind} type="button" role="tab" className="sub-tab" aria-selected={category === kind}
-          onClick={() => selectCategory(kind)}>{t(kind === 'trees' ? 'objects.nature' : 'objects.decor')}</button>
+      {(['trees', 'decor'] as const).map((kind) => (
+        <button key={kind} type="button" role="tab" className="sub-tab" aria-selected={(category === 'trees') === (kind === 'trees')}
+          onClick={() => selectCategory(kind === 'trees' ? kind : decorCategory)}>{t(kind === 'trees' ? 'objects.nature' : 'objects.decor')}</button>
       ))}
     </div>
   )
@@ -139,15 +141,30 @@ export function EditorMenu({ opening, choices, grid, saveError, onHome, onTextSt
             <TreePicker tree={tree} choice={choice} onChange={pickTree} />
           </>
         )}
-        {category === 'texts' && (
+        {(category === 'texts' || category === 'fences') && (
           <>
-            <section className="tool-section" aria-label={t('tools.writing')}>
-              <ToolPicker variant="write" tool={tool} onChange={chooseTool} />
-              <span className="tool-divider" aria-hidden="true" />
-              <TextSide style={textStyle} onChange={onTextStyle} />
-            </section>
+            {category === 'texts' ? (
+              <section className="tool-section" aria-label={t('tools.writing')}>
+                <ToolPicker variant="write" tool={tool} onChange={chooseTool} />
+                <span className="tool-divider" aria-hidden="true" />
+                <TextSide style={textStyle} onChange={onTextStyle} />
+              </section>
+            ) : (
+              <section className="tool-section" aria-label={t('tools.building')}>
+                <ToolPicker variant="place" tool={tool} onChange={chooseTool} />
+                <span className="tool-divider" aria-hidden="true" />
+                <FenceSide fence={fence} onChange={pickFence} />
+              </section>
+            )}
             {objectTabs}
-            <TextPicker writing={tool === 'brush'} onPick={() => chooseTool('brush')} />
+            <TextPicker writing={category === 'texts' && tool === 'brush'} onPick={() => {
+              selectCategory('texts')
+              chooseTool('brush')
+            }} />
+            <FencePicker material={category === 'fences' ? fence.material : undefined} onChange={(material) => {
+              selectCategory('fences')
+              pickFence({ material })
+            }} />
           </>
         )}
         {category === 'infrastructure' && (

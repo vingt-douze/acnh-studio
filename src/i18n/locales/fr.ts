@@ -185,6 +185,20 @@ export const fr = {
     text: 'Texte',
     edit: 'Texte',
   },
+  fencePicker: {
+    fences: 'Clôtures',
+    material: 'Matériau et orientation',
+    previous: 'Matériau précédent',
+    next: 'Matériau suivant',
+    current: 'Clôture {{axis}}, {{material}}. Tourner',
+  },
+  fences: {
+    wood: 'Bois',
+    stone: 'Pierre',
+    metal: 'Métal',
+    bamboo: 'Bambou',
+    hedge: 'Haie',
+  },
   infraPicker: {
     bridge: 'Ponts',
     incline: 'Rampes',
@@ -489,6 +503,7 @@ export const fr = {
       overlap: 'Un autre bâtiment occupe déjà cet endroit.',
       onInfrastructure: 'Un pont ou une rampe gêne : un bâtiment ne peut pas les recouvrir.',
       tree: 'Un arbre gêne : il faut le déplacer ou l’enlever, aussi devant l’entrée.',
+      fence: 'Une clôture gêne : il faut la déplacer ou l’enlever.',
       offIsland: 'Le bâtiment doit être entièrement sur l’île ou sur la plage, ni sur les rochers ni dans la mer.',
       mixedGround: 'Le bâtiment doit être tout sur l’herbe ou tout sur le sable.',
       water: 'De l’eau gêne : le sol sous le bâtiment doit être sec.',
@@ -499,7 +514,7 @@ export const fr = {
     },
     infra: {
       outside: 'Ça dépasse des limites de l’île.',
-      taken: 'Un bâtiment, un arbre, un pont ou une rampe occupe déjà cet endroit.',
+      taken: 'Un bâtiment, un arbre, une clôture, un pont ou une rampe occupe déjà cet endroit.',
       notAcross: 'Un pont doit enjamber une rivière de sa longueur, d’une rive plate à l’autre, au même niveau.',
       noAccess: 'Il faut du terrain plat sur 2 rangées à chaque bout du pont.',
       tooHigh: 'Aucune rampe ne monte au niveau 3 dans le jeu.',
@@ -509,7 +524,7 @@ export const fr = {
     },
     tree: {
       outside: 'La plante doit rester dans les limites de l’île.',
-      taken: 'Cette case est déjà prise par une plante, un bâtiment, un pont ou une rampe.',
+      taken: 'Cette case est déjà prise par une plante, une clôture, un bâtiment, un pont ou une rampe.',
       blocksAccess: 'Une plante ne peut pas boucher l’entrée d’un bâtiment ni le pied d’une rampe.',
       tooHigh: 'On ne monte pas à l’étage 3 dans le jeu : on ne peut rien y planter.',
       water: 'Une plante ne pousse pas dans l’eau.',
@@ -520,6 +535,14 @@ export const fr = {
       offIsland: 'Une plante se pose sur l’île ou sur la plage, pas dans la mer ni sur les rochers.',
       beachSlope: 'Rien ne se pose sur la pente entre l’herbe et la plage.',
       crowded: 'Un arbre a besoin d’une case libre tout autour : pas d’arbre, de falaise, d’eau, de bâtiment, de pont ni de rampe. Dans un coin, une demi-case suffit au bord d’une falaise ou d’une rivière.',
+    },
+    fence: {
+      outside: 'La clôture doit rester dans les limites de l’île.',
+      taken: 'Cette case est déjà prise par une clôture, une plante, un bâtiment, un pont ou une rampe.',
+      water: 'Une clôture ne se pose pas dans l’eau.',
+      slope: 'Une clôture se pose sur une case pleine, pas sur un coin de falaise.',
+      offIsland: 'Une clôture se pose sur l’île ou sur la plage, pas dans la mer ni sur les rochers.',
+      beachSlope: 'Rien ne se pose sur la pente entre l’herbe et la plage.',
     },
     piece: {
       mouth: 'Une embouchure occupe cette parcelle : sélectionnez-la et supprimez-la d’abord.',

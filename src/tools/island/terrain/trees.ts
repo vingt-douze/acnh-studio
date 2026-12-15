@@ -1,5 +1,6 @@
 import { buildingAt, protectedBuildingLevel } from './buildings'
 import { SandKind, sandKindAt } from './coast'
+import { fenceAt } from './fences'
 import { type Corner, Cover, Floor, type Grid, Shape, Water, inBounds } from './grid'
 import { InfraCell, infraMask, isUnderInfra } from './infrastructure'
 import { CORNER_OFFSET } from './rules'
@@ -182,7 +183,7 @@ function isFreeAround(
 export function treeRefusal(grid: Grid, type: TreeType, x: number, y: number, skip = -1, free = false): TreeRefusal | undefined {
   if (!inBounds(grid, x, y)) return 'outside'
   const i = y * grid.width + x
-  if (grid.trees.some((t, n) => n !== skip && t.x === x && t.y === y)) return 'taken'
+  if (grid.trees.some((t, n) => n !== skip && t.x === x && t.y === y) || fenceAt(grid, x, y) >= 0) return 'taken'
   const infra = infraMask(grid)
   if (buildingAt(grid, x, y) >= 0 || isUnderInfra(infra?.[i])) return 'taken'
   if (free) return groundRefusal(grid, type, i, free)

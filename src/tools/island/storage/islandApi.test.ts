@@ -320,6 +320,32 @@ describe('islandApi', () => {
     expect((await load()).trees).toEqual([])
   })
 
+  it('saves and loads the fences, and drops broken ones', async () => {
+    stubApi()
+    const grid = createGrid()
+    grid.fences = [{ x: 12, y: 30, axis: 'v', material: 'hedge' }]
+    await save(grid)
+    expect((await load()).fences).toEqual(grid.fences)
+
+    stubApi({
+      ...islandFile(createGrid()),
+      fences: [
+        { x: 1, y: 2, axis: 'h', material: 'stone' },
+        { x: 1, y: 2, axis: 'v', material: 'wood' },
+        { x: -1, y: 2, axis: 'h', material: 'stone' },
+        { x: 3, y: 2, axis: 'd', material: 'stone' },
+        { x: 4, y: 2, axis: 'h', material: 'toString' },
+        { x: 5.5, y: 2, axis: 'h', material: 'stone' },
+        null,
+      ],
+    })
+    expect((await load()).fences).toEqual([{ x: 1, y: 2, axis: 'h', material: 'stone' }])
+
+    const { fences: _, ...older } = islandFile(createGrid())
+    stubApi(older)
+    expect((await load()).fences).toEqual([])
+  })
+
   it('saves and loads the texts, and drops broken ones', async () => {
     stubApi()
     const grid = createGrid()

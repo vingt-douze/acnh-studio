@@ -37,6 +37,7 @@ import { rotateInfra, stepBridgeSize } from '@/tools/island/terrain/infrastructu
 import { type Snapshot, createHistory, record, redo, restore, snapshot, undo } from '@/tools/island/terrain/history'
 import { readPicture } from '@/tools/island/import/readPicture'
 import { cropOverlay } from '@/tools/island/import/overlay'
+import { FENCE_SHORTCUTS, stepFenceMaterial } from '@/tools/island/terrain/fences'
 import { type TextStyle, stepTextSize } from '@/tools/island/terrain/texts'
 import { TREE_SHORTCUTS, stepChoice } from '@/tools/island/terrain/trees'
 import { type Imported, download, isJson, readImport } from './islandFiles'
@@ -109,7 +110,7 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
     level, category, floor, buildingTile, setBuildingTile, house, building, tree, choice, selectedCoastTemplate,
     canErase, infra, setInfra, tool, resumeTool, brush, setBrush, view, setView, toggleLines, toggleMode, selectCategory,
     changeFree, selectLevel, pickCoastTemplate, pickFloor, pickBuilding, pickHouse, pickTree, pickChoice, pickInfra, chooseTool,
-    handleSelection, textStyle, pickTextStyle,
+    handleSelection, textStyle, pickTextStyle, fence, pickFence,
   } = choices
   const { lines, mode, margins, free, wheelZoomModifier } = view
 
@@ -319,6 +320,11 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
             changeTextStyle({ size: stepTextSize(textStyle.size, step) })
             return
           }
+          if (category === 'fences') {
+            const material = stepFenceMaterial(fence.material, step)
+            if (material) pickFence({ material })
+            return
+          }
           const next = category === 'trees' && stepChoice(tree, choice, step)
           if (next) {
             pickChoice(next)
@@ -356,10 +362,11 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
         if (key === '?') setDialog('help')
         if (key === 't') selectLevel(level)
         else if (CATEGORY_KEYS[key]) selectCategory(CATEGORY_KEYS[key])
-        const placing = category === 'buildings' || category === 'infrastructure' || category === 'trees' || category === 'texts' || !canErase
+        const placing = category === 'buildings' || category === 'infrastructure' || category === 'trees' || category === 'texts' || category === 'fences' || !canErase
         if (TOOL_KEYS[key] && !(placing && key === 'e')) chooseTool(TOOL_KEYS[key])
         if (category === 'infrastructure' && key === 'r' && !e.repeat) setInfra(rotateInfra)
         if (category === 'buildings' && key === 'r' && !e.repeat) setBuildingTile(mirrorOf)
+        if (category === 'fences' && key === 'r' && !e.repeat) pickFence({ axis: fence.axis === 'h' ? 'v' : 'h' })
         if (LINE_KEYS[key]) toggleLines(LINE_KEYS[key])
         if (key === 'm') toggleMode()
         if (key === 'o') toggleOverlay()
@@ -376,6 +383,12 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
         }
         else if (category === 'trees') {
           if (n <= TREE_SHORTCUTS.length) pickTree(TREE_SHORTCUTS[n - 1])
+        }
+        // The texts have one tile and no digit: the digits of the Décor sub-tab go to the fences.
+        else if (category === 'texts' || category === 'fences') {
+          if (n > FENCE_SHORTCUTS.length) return
+          selectCategory('fences')
+          pickFence({ material: FENCE_SHORTCUTS[n - 1] })
         }
         else if (n <= 3) selectLevel(n)
         return
@@ -426,6 +439,7 @@ export function Editor({ island, initialOverlay, initialView, opening = false, a
         tree={tree}
         variety={choice}
         textStyle={textStyle}
+        fence={fence}
         coastTemplate={selectedCoastTemplate}
         infra={infra}
         tool={tool}

@@ -3,6 +3,7 @@ import { fixInvalidShore, fixShoreEdges } from '@/tools/island/terrain/coast'
 import { COAST_SLOTS, type CoastSlot } from '@/tools/island/terrain/coastCatalog'
 import { guidePiece, seaGrid } from '@/tools/island/terrain/coastGuide'
 import { type CoastPiece, isValidPiece } from '@/tools/island/terrain/coastPieces'
+import { type Fence, isFenceAxis, isFenceMaterial } from '@/tools/island/terrain/fences'
 import { Cover, type Grid, GRID_HEIGHT, GRID_WIDTH, within } from '@/tools/island/terrain/grid'
 import { fixInvalidFloors } from '@/tools/island/terrain/floor'
 import { type Mouth, fixMouths, isMouthSide, isValidMouthAcre, mouthVariantSide } from '@/tools/island/terrain/mouths'
@@ -40,6 +41,8 @@ export type IslandFile = {
   bridges: unknown[]
   inclines: unknown[]
   trees: unknown[]
+  // Missing in the saves made before the fences.
+  fences?: unknown[]
   // Missing in the saves made before the texts.
   texts?: unknown[]
   mouths: unknown[]
@@ -154,6 +157,7 @@ export function parseIsland(file: IslandFile): Grid {
     bridges: file.bridges.filter(isBridge),
     inclines: file.inclines.filter(isIncline),
     trees: file.trees.filter(isTree),
+    fences: Array.isArray(file.fences) ? loadFences(file.fences) : [],
     texts: Array.isArray(file.texts) ? loadTexts(file.texts) : [],
     mouths: [],
     coastPieces: [],
@@ -209,6 +213,18 @@ function isTree(value: unknown): value is Tree {
     (t.color === undefined || isFlowerColor(t.color)) &&
     (t.crop === undefined || isCrop(t.crop))
   )
+}
+
+// One fence per cell.
+function loadFences(values: unknown[]): Fence[] {
+  const fences: Fence[] = []
+  for (const value of values) {
+    const f = value as Fence
+    if (!isFenceMaterial(f?.material) || !isFenceAxis(f.axis) || !Number.isInteger(f.x) || !Number.isInteger(f.y)) continue
+    if (f.x < 0 || f.y < 0 || f.x >= GRID_WIDTH || f.y >= GRID_HEIGHT || fences.some((o) => o.x === f.x && o.y === f.y)) continue
+    fences.push({ x: f.x, y: f.y, axis: f.axis, material: f.material })
+  }
+  return fences
 }
 
 function loadTexts(values: unknown[]): IslandText[] {
@@ -294,6 +310,7 @@ export function islandFile(grid: Grid, info?: IslandInfo): IslandFile {
     bridges: grid.bridges,
     inclines: grid.inclines,
     trees: grid.trees,
+    fences: grid.fences,
     texts: grid.texts,
     mouths: grid.mouths,
     coastPieces: grid.coastPieces,

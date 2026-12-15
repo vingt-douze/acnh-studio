@@ -1,6 +1,5 @@
 import type { Grid } from '@/tools/island/terrain/grid'
 import { type GridLines, MAP_MARGIN, type RenderMode, drawGrid } from './drawGrid'
-import { drawTexts } from './drawTexts'
 import { OCEAN_COLOR } from './levelColors'
 
 const CELL = 10
@@ -16,6 +15,5 @@ export function renderIsland(grid: Grid, lines: GridLines, mode: RenderMode, mar
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.translate(m, m)
   drawGrid(ctx, grid, CELL, lines, mode, undefined, margins)
-  drawTexts(ctx, grid.texts, CELL)
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
 }

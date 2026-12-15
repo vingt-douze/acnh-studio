@@ -6,15 +6,13 @@ import { BRUSHES, type ActiveTool, type Category, squareBrush } from '@/tools/is
 import { BUILDING_TYPES, PLAYER_HOUSE_TILE, type BuildingType, type PlayerHouseType, isPlayerHouse } from '@/tools/island/terrain/buildings'
 import { COAST_PIECE_DEFS } from '@/tools/island/terrain/coastCatalog'
 import { COAST_FILTERS, type CoastFilter } from '@/tools/island/terrain/coastTemplates'
-import { type FenceChoice, isFenceAxis, isFenceMaterial } from '@/tools/island/terrain/fences'
 import { Floor } from '@/tools/island/terrain/grid'
 import { BRIDGE_TYPES, DEFAULT_INFRA, INCLINE_TYPES, type InfraOptions, pickInfraType } from '@/tools/island/terrain/infrastructure'
-import { type TextStyle, isTextSize } from '@/tools/island/terrain/texts'
 import { type TreeChoice, type TreeType, isCrop, isFlowerColor, isFruit, isTreeType } from '@/tools/island/terrain/trees'
 
 type ViewOptions = { lines: GridLines; mode: RenderMode; overlay: boolean; margins: boolean; minimap: boolean; free: boolean; wheelZoomModifier: WheelZoomModifier }
 
-const SAVED_CATEGORIES: readonly Category[] = ['water', 'rock', 'tallRock', 'rockSlope', 'sand', 'coastTemplate', 'floor', 'buildings', 'infrastructure', 'trees', 'texts', 'fences']
+const SAVED_CATEGORIES: readonly Category[] = ['water', 'rock', 'tallRock', 'rockSlope', 'sand', 'coastTemplate', 'floor', 'buildings', 'infrastructure', 'trees']
 const TOOL_CATEGORIES: readonly Category[] = ['terrain', 'water', 'rock', 'tallRock', 'rockSlope', 'sand']
 const FREE_CATEGORIES: readonly Category[] = ['rock', 'tallRock', 'rockSlope', 'sand', 'coastTemplate']
 
@@ -45,24 +43,6 @@ export function useEditorChoices() {
   const [toolCategory, setToolCategory] = useState<Category>(() => {
     const saved: unknown = window.history.state?.islandPalette?.toolCategory
     return TOOL_CATEGORIES.find((c) => c === saved) ?? 'terrain'
-  })
-  // The Objets tab opens on its last sub-tab.
-  const [objectsCategory, setObjectsCategory] = useState<Category>(() => {
-    const saved: unknown = window.history.state?.islandPalette?.objectsCategory
-    return saved === 'texts' || saved === 'fences' ? saved : 'trees'
-  })
-  // The Décor sub-tab opens on its last section.
-  const [decorCategory, setDecorCategory] = useState<Category>(() => {
-    const saved: unknown = window.history.state?.islandPalette?.decorCategory
-    return saved === 'fences' ? saved : 'texts'
-  })
-  const [fence, setFence] = useState<FenceChoice>(() => {
-    const { fenceMaterial, fenceAxis } = window.history.state?.islandPalette ?? {}
-    return { material: isFenceMaterial(fenceMaterial) ? fenceMaterial : 'wood', axis: isFenceAxis(fenceAxis) ? fenceAxis : 'h' }
-  })
-  const [textStyle, setTextStyle] = useState<TextStyle>(() => {
-    const saved: unknown = window.history.state?.islandPalette?.textSize
-    return { size: isTextSize(saved) ? saved : 'medium' }
   })
   const [floor, setFloor] = useState<Floor>(() => {
     const saved: unknown = window.history.state?.islandPalette?.floor
@@ -143,10 +123,10 @@ export function useEditorChoices() {
       ...window.history.state,
       islandView: view,
       islandInfraKind: infra.kind,
-      islandPalette: { level, floor, building, house, tree, ...choice, coastTemplate, coastFilter, terrainCategory, toolCategory, objectsCategory, decorCategory, textSize: textStyle.size, fenceMaterial: fence.material, fenceAxis: fence.axis, bridge: infra.bridge, incline: infra.incline, brushSize: brush.size, brushRounded: brush.rounded },
+      islandPalette: { level, floor, building, house, tree, ...choice, coastTemplate, coastFilter, terrainCategory, toolCategory, bridge: infra.bridge, incline: infra.incline, brushSize: brush.size, brushRounded: brush.rounded },
       islandTool: tool,
     }, '')
-  }, [view, level, floor, building, house, tree, choice, coastTemplate, coastFilter, terrainCategory, toolCategory, objectsCategory, decorCategory, textStyle, fence, infra.kind, infra.bridge, infra.incline, tool, brush.size, brush.rounded])
+  }, [view, level, floor, building, house, tree, choice, coastTemplate, coastFilter, terrainCategory, toolCategory, infra.kind, infra.bridge, infra.incline, tool, brush.size, brush.rounded])
 
   function toggleLines(name: keyof GridLines) {
     setView((current) => ({ ...current, lines: { ...current.lines, [name]: !current.lines[name] } }))
@@ -162,8 +142,6 @@ export function useEditorChoices() {
     else armTool()
     if (TOOL_CATEGORIES.includes(value)) setToolCategory(value)
     if (TOOL_CATEGORIES.includes(value) || value === 'coastTemplate') setTerrainCategory(value)
-    if (value === 'trees' || value === 'texts' || value === 'fences') setObjectsCategory(value)
-    if (value === 'texts' || value === 'fences') setDecorCategory(value)
     setCategory(value)
     const state = window.history.state
     if (state?.islandCategory !== value) {
@@ -217,16 +195,6 @@ export function useEditorChoices() {
     setChoice(value)
   }
 
-  // Without the build tool: the style also goes to the selected texts.
-  function pickTextStyle(value: Partial<TextStyle>) {
-    setTextStyle((current) => ({ ...current, ...value }))
-  }
-
-  function pickFence(value: Partial<FenceChoice>) {
-    armTool()
-    setFence((current) => ({ ...current, ...value }))
-  }
-
   function pickInfra(index: number) {
     armTool()
     setInfra((current) => pickInfraType(current, index))
@@ -254,9 +222,9 @@ export function useEditorChoices() {
   }
 
   return {
-    level, category, terrainCategory, toolCategory, objectsCategory, decorCategory, textStyle, fence, floor, buildingTile, setBuildingTile, house, building, tree, choice,
+    level, category, terrainCategory, toolCategory, floor, buildingTile, setBuildingTile, house, building, tree, choice,
     coastTemplate, selectedCoastTemplate, coastFilter, setCoastFilter, canErase, infra, setInfra, tool, resumeTool, brush, setBrush,
     view, setView, toggleLines, toggleMode, selectCategory, changeFree, selectLevel, pickCoastTemplate, pickFloor, pickBuilding,
-    pickHouse, pickTree, pickChoice, pickTextStyle, pickFence, pickInfra, chooseTool, handleSelection,
+    pickHouse, pickTree, pickChoice, pickInfra, chooseTool, handleSelection,
   }
 }

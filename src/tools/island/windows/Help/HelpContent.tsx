@@ -133,7 +133,6 @@ export function HelpContent({ wheelZoomModifier, free }: Props) {
             <ul>
               <li>{t('help.tipSelect')}</li>
               <li>{t('help.tipGroup')}</li>
-              <li>{t('help.tipText')}</li>
               {!free && <li>{t('help.tipPro')}</li>}
               {full && <>
                 <li>{t('help.tipShape')}</li>

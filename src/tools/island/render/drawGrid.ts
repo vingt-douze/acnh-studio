@@ -5,10 +5,6 @@ import { BRIDGE_TYPES, type Bridge, INCLINE_TYPES, type Incline, type InfraShape
 import { drawBridgeArt, drawMapBridge } from './bridgeArt'
 import { drawInclineArt, drawMapIncline } from './inclineArt'
 import { drawTree } from './treeArt'
-import { drawFences } from './drawFences'
-import type { Fence } from '@/tools/island/terrain/fences'
-import { textBox } from './drawTexts'
-import type { IslandText } from '@/tools/island/terrain/texts'
 import { type Tree, type TreeType, type TreeVariety, isTreeType } from '@/tools/island/terrain/trees'
 import { CORNER_OFFSET } from '@/tools/island/terrain/rules'
 import { foamCover, SandKind, sandKinds, slopeCover, wetCover } from '@/tools/island/terrain/coast'
@@ -285,8 +281,6 @@ export function drawGrid(
   }
   ctx.globalAlpha = 1
   drawInfrastructure(ctx, grid, s, mode)
-  // Under the buildings and trees, whose drawings overflow upwards. The game map shows no fence.
-  if (mode !== 'map') drawFences(ctx, grid, s)
   // From north to south: a drawing that overflows upwards goes in front of the building or tree above it.
   // The game map shows no tree.
   const placed = [...grid.buildings, ...(mode === 'map' ? [] : grid.trees)]
@@ -567,30 +561,9 @@ export function drawTreePreview(
   strokePreviewOutline(ctx)
 }
 
-export function drawFencePreview(ctx: CanvasRenderingContext2D, grid: Grid, fence: Fence, s: number, allowed: boolean): void {
-  ctx.save()
-  if (allowed) {
-    ctx.globalAlpha = PREVIEW_OPACITY
-    drawFences(ctx, { ...grid, fences: [...grid.fences, fence] }, s, [fence])
-  } else {
-    ctx.globalAlpha = REFUSED_OPACITY
-    ctx.fillStyle = BUILDING_REFUSED_FILL
-    ctx.fillRect(fence.x * s, fence.y * s, s, s)
-  }
-  ctx.restore()
-  ctx.beginPath()
-  ctx.rect(fence.x * s, fence.y * s, s, s)
-  strokePreviewOutline(ctx)
-}
-
-// Outlines the trunk cell only: the rules use that cell, not the crown. Also for a fence.
+// Outlines the trunk cell only: the rules use that cell, not the crown.
 export function drawTreeHighlight(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, selected: boolean): void {
   strokeHighlight(ctx, x, y, 1, 1, s, selected)
-}
-
-export function drawTextHighlight(ctx: CanvasRenderingContext2D, t: IslandText, s: number, selected: boolean): void {
-  const { x, y, width, height } = textBox(t)
-  strokeHighlight(ctx, x, y, width, height, s, selected)
 }
 
 export function drawMouthHighlight(ctx: CanvasRenderingContext2D, grid: Grid, mouth: Mouth, s: number, selected: boolean): void {

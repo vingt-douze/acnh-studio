@@ -1,17 +1,12 @@
 import i18n from '@/i18n/i18n'
 import { BUILDING_TYPES, type BuildingRefusal, type BuildingType, groupOf } from '@/tools/island/terrain/buildings'
 import { INFRA_MAX } from '@/tools/island/terrain/infrastructure'
-import type { FenceRefusal } from '@/tools/island/terrain/fences'
 import type { InfraRefusal } from '@/tools/island/terrain/infraPlacement'
 import type { PieceRefusal } from '@/tools/island/terrain/coastPieces'
 import type { TreeRefusal } from '@/tools/island/terrain/trees'
 
 export function treeRefusalMessage(refusal: TreeRefusal): string {
   return i18n.t(`refusals.tree.${refusal}`)
-}
-
-export function fenceRefusalMessage(refusal: FenceRefusal): string {
-  return i18n.t(`refusals.fence.${refusal}`)
 }
 
 export function buildingRefusalMessage(refusal: BuildingRefusal, type: BuildingType): string {

@@ -1,10 +1,8 @@
 import type { Building } from './buildings'
 import type { CoastPieceDef, CoastSlot } from './coastCatalog'
 import type { CoastPiece } from './coastPieces'
-import type { Fence } from './fences'
 import type { Bridge, Incline } from './infrastructure'
 import type { Mouth } from './mouths'
-import type { IslandText } from './texts'
 import type { Tree } from './trees'
 
 export const ACRE_SIZE = 16
@@ -86,8 +84,6 @@ export type Grid = {
   bridges: Bridge[]
   inclines: Incline[]
   trees: Tree[]
-  fences: Fence[]
-  texts: IslandText[]
   mouths: Mouth[]
   coastPieces: CoastPiece[]
   coastGuide?: Partial<Record<CoastSlot, string>>
@@ -122,8 +118,6 @@ export function createGrid(width = GRID_WIDTH, height = GRID_HEIGHT): Grid {
     bridges: [],
     inclines: [],
     trees: [],
-    fences: [],
-    texts: [],
     mouths: [],
     coastPieces: [],
   }

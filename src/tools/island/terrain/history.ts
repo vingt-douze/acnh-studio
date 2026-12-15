@@ -1,10 +1,8 @@
 import type { Building } from './buildings'
 import type { CoastPiece } from './coastPieces'
-import type { Fence } from './fences'
 import type { Grid } from './grid'
 import type { Bridge, Incline } from './infrastructure'
 import type { Mouth } from './mouths'
-import type { IslandText } from './texts'
 import type { Tree } from './trees'
 
 const MAX_UNDO = 100
@@ -24,8 +22,6 @@ export type Snapshot = {
   bridges: Bridge[]
   inclines: Incline[]
   trees: Tree[]
-  fences: Fence[]
-  texts: IslandText[]
   mouths: Mouth[]
   coastPieces: CoastPiece[]
   coastGuide: Grid['coastGuide']
@@ -54,8 +50,6 @@ export function snapshot(grid: Grid): Snapshot {
     bridges: grid.bridges.map((b) => ({ ...b })),
     inclines: grid.inclines.map((i) => ({ ...i })),
     trees: grid.trees.map((t) => ({ ...t })),
-    fences: grid.fences.map((f) => ({ ...f })),
-    texts: grid.texts.map((t) => ({ ...t })),
     mouths: grid.mouths.map((m) => ({ ...m })),
     coastPieces: grid.coastPieces.map((p) => ({ ...p })),
     coastGuide: grid.coastGuide && { ...grid.coastGuide },
@@ -78,8 +72,6 @@ export function restore(grid: Grid, s: Snapshot): void {
   grid.bridges = s.bridges.map((b) => ({ ...b }))
   grid.inclines = s.inclines.map((i) => ({ ...i }))
   grid.trees = s.trees.map((t) => ({ ...t }))
-  grid.fences = s.fences.map((f) => ({ ...f }))
-  grid.texts = s.texts.map((t) => ({ ...t }))
   grid.mouths = s.mouths.map((m) => ({ ...m }))
   grid.coastPieces = s.coastPieces.map((p) => ({ ...p }))
   grid.coastGuide = s.coastGuide && { ...s.coastGuide }
@@ -102,8 +94,6 @@ function sameAs(grid: Grid, s: Snapshot): boolean {
     JSON.stringify(grid.bridges) === JSON.stringify(s.bridges) &&
     JSON.stringify(grid.inclines) === JSON.stringify(s.inclines) &&
     JSON.stringify(grid.trees) === JSON.stringify(s.trees) &&
-    JSON.stringify(grid.fences) === JSON.stringify(s.fences) &&
-    JSON.stringify(grid.texts) === JSON.stringify(s.texts) &&
     JSON.stringify(grid.mouths) === JSON.stringify(s.mouths) &&
     JSON.stringify(grid.coastPieces) === JSON.stringify(s.coastPieces) &&
     JSON.stringify(grid.coastGuide) === JSON.stringify(s.coastGuide) &&

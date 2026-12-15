@@ -1,5 +1,5 @@
 // Letter height in cells.
-export const TEXT_SIZES = { small: 1, medium: 1.6, large: 2.6 } as const
+export const TEXT_SIZES = { small: 1.6, medium: 2.5, large: 4 } as const
 export type TextSize = keyof typeof TEXT_SIZES
 export const TEXT_SIZE_ORDER: readonly TextSize[] = ['small', 'medium', 'large']
 

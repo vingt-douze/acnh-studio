@@ -112,7 +112,7 @@ export function stampFloor(grid: Grid, cx: number, cy: number, brush: Brush, flo
     const y = cy + dy
     if (!inBounds(grid, x, y)) continue
     const i = y * grid.width + x
-    // A path goes under the land ends of a bridge (a player's report), not on an incline, but the eraser
+    // A path goes under the land ends of a bridge (tested in the game), not on an incline, but the eraser
     // may clear one laid before it. A palm keeps its sand path.
     if (!canHoldFloor(grid, i, floor === Floor.None ? grid.floors[i] as Floor : floor) || inclines?.has(i) || trees?.[i]) continue
     const before: FloorCell = { floor: grid.floors[i] as Floor, shape: grid.floorShapes[i] as Shape }

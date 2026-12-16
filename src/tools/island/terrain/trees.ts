@@ -1,11 +1,13 @@
 import { buildingAt, protectedBuildingLevel } from './buildings'
 import { SandKind, sandKindAt } from './coast'
+import { fenceAt } from './fences'
 import { type Corner, Cover, Floor, type Grid, Shape, Water, inBounds } from './grid'
 import { InfraCell, infraMask, isUnderInfra } from './infrastructure'
 import { CORNER_OFFSET } from './rules'
 
 // `ground`: grass, sand (beach or sand path), soil (grass or sand path) or grassOrBeach. `space`: a free cell
-// all around, not for the bush and the small plants. `section`: the palette row. Key order is the menu order.
+// all around, not for the bush and the small plants. `section`: the palette row, `decor` for the rock of the Décor
+// sub-tab. Key order is the menu order.
 export const TREE_TYPES = {
   hardwood: { nameKey: 'trees.hardwood', shortKey: 'treeShort.hardwood', ground: 'grass', space: true, section: 'trees' },
   cedar: { nameKey: 'trees.cedar', shortKey: 'treeShort.cedar', ground: 'grass', space: true, section: 'trees' },
@@ -16,11 +18,18 @@ export const TREE_TYPES = {
   weeds: { nameKey: 'trees.weeds', shortKey: 'treeShort.weeds', ground: 'grassOrBeach', space: false, section: 'plants' },
   crops: { nameKey: 'trees.crops', shortKey: 'treeShort.crops', ground: 'grass', space: false, section: 'plants' },
   flowers: { nameKey: 'trees.flowers', shortKey: 'treeShort.flowers', ground: 'grassOrBeach', space: false, section: 'plants' },
+  rock: { nameKey: 'trees.rock', shortKey: 'treeShort.rock', ground: 'grass', space: false, section: 'decor' },
 } as const
 
+export const MAX_ROCKS = 6
+
 export type TreeType = keyof typeof TREE_TYPES
-export const TREE_SHORTCUTS = Object.keys(TREE_TYPES) as TreeType[]
+export const TREE_SHORTCUTS = (Object.keys(TREE_TYPES) as TreeType[]).filter((type) => !isDecorTree(type))
 export type TreeSection = (typeof TREE_TYPES)[TreeType]['section']
+
+export function isDecorTree(type: TreeType): boolean {
+  return TREE_TYPES[type].section === 'decor'
+}
 
 // Key order is the switch order.
 export const FRUITS = {
@@ -101,6 +110,7 @@ export type TreeRefusal =
   | 'offIsland'
   | 'beachSlope'
   | 'crowded'
+  | 'limit'
 
 // Level 3 can't be reached on foot, as for water and floors.
 const MAX_TREE_LEVEL = 2
@@ -176,13 +186,15 @@ function isFreeAround(
  * One tree per cell, never on a building, a bridge or an incline. Never on the row in front of a building
  * or the 2 cells in front of an incline. The 8 cells around are free, open ground at the same level (a corner may be half).
  * Level 2 at most. A bush, weeds, crops or flowers need no free cell around them.
+ * The rock goes on grass like the bush, 6 per island at most.
  * @param skip index in `grid.trees` of the tree being moved.
  * @param free Pro mode: only one tree per cell, and dry, full ground on the island or the beach.
  */
 export function treeRefusal(grid: Grid, type: TreeType, x: number, y: number, skip = -1, free = false): TreeRefusal | undefined {
   if (!inBounds(grid, x, y)) return 'outside'
   const i = y * grid.width + x
-  if (grid.trees.some((t, n) => n !== skip && t.x === x && t.y === y)) return 'taken'
+  if (!free && type === 'rock' && grid.trees.filter((t, n) => n !== skip && t.type === 'rock').length >= MAX_ROCKS) return 'limit'
+  if (grid.trees.some((t, n) => n !== skip && t.x === x && t.y === y) || fenceAt(grid, x, y) >= 0) return 'taken'
   const infra = infraMask(grid)
   if (buildingAt(grid, x, y) >= 0 || isUnderInfra(infra?.[i])) return 'taken'
   if (free) return groundRefusal(grid, type, i, free)

@@ -135,6 +135,7 @@ function brick(x: number, y: number, w: number, h: number, gap: number): Point[]
 
 const STONES = paving(1, { w: 3, h: 3, rMax: 0.34, rMin: 0.12, joint: 0.08, tries: 3000 })
 const FLAGSTONES = paving(2, { w: 4, h: 4, rMax: 0.5, rMin: 0.16, joint: 0.07, tries: 3000 })
+const WALL_STONES = paving(5, { w: 2, h: 2, rMax: 0.17, rMin: 0.11, joint: 0.05, tries: 3000 })
 const GRAINS = scatter(3, { w: 4, h: 4, cols: 5, rows: 4, r: 0.04, corners: 5, jitter: 0.3, spread: 0.9 })
 
 const RIPPLE_TILE = 4
@@ -370,6 +371,9 @@ const MOTIFS: Record<Exclude<Floor, typeof Floor.None>, Motif> = {
   },
 }
 
+// The stone fence: stones rounder and more even than on the stone path, so that a wall on that path shows.
+const WALL: Motif = { w: 2, h: 2, draw: (ctx) => fillPolygons(ctx, 2, 2, WALL_STONES, 0.06, light(0.2)) }
+
 // The tile is drawn once on whole device pixels, then scaled back to the cells.
 function makePattern(ctx: CanvasRenderingContext2D, motif: Motif, s: number): CanvasPattern | null {
   const px = s * ctx.getTransform().a
@@ -386,26 +390,42 @@ function makePattern(ctx: CanvasRenderingContext2D, motif: Motif, s: number): Ca
 }
 
 // Margins draw in cell units: the same device-pixel tile needs a different pattern transform.
-const patterns = new Map<Floor, { px: number; s: number; pattern: CanvasPattern | null }>()
+const patterns = new Map<Motif, { px: number; s: number; pattern: CanvasPattern | null }>()
 
 export function drawFloorPattern(ctx: CanvasRenderingContext2D, floor: Floor, path: Path2D, s: number): void {
-  if (floor === Floor.None) return
+  if (floor !== Floor.None) fillMotif(ctx, MOTIFS[floor], path, s)
+}
+
+export function drawWallStones(ctx: CanvasRenderingContext2D, path: Path2D, s: number): void {
+  fillMotif(ctx, WALL, path, s)
+}
+
+function fillMotif(ctx: CanvasRenderingContext2D, motif: Motif, path: Path2D, s: number): void {
   const px = s * ctx.getTransform().a
-  let cached = patterns.get(floor)
+  let cached = patterns.get(motif)
   if (cached?.px !== px || cached.s !== s) {
-    cached = { px, s, pattern: makePattern(ctx, MOTIFS[floor], s) }
-    patterns.set(floor, cached)
+    cached = { px, s, pattern: makePattern(ctx, motif, s) }
+    patterns.set(motif, cached)
   }
   if (!cached.pattern) return
   ctx.fillStyle = cached.pattern
   ctx.fill(path)
 }
 
-const swatches = new Map<Floor, string>()
+const swatches = new Map<Motif, string>()
 
 // Transparent: the picker tile gives the colour.
 export function floorSwatch(floor: Exclude<Floor, typeof Floor.None>): string {
-  let url = swatches.get(floor)
+  return swatch(MOTIFS[floor])
+}
+
+// 2 cells wide, as the wall tile: it repeats with no seam.
+export function wallStonesSwatch(): string {
+  return swatch(WALL)
+}
+
+function swatch(motif: Motif): string {
+  let url = swatches.get(motif)
   if (url) return url
   const cells = 2
   const s = 20
@@ -415,11 +435,11 @@ export function floorSwatch(floor: Exclude<Floor, typeof Floor.None>): string {
   const ctx = canvas.getContext('2d')
   if (!ctx) return ''
   ctx.scale(scale, scale)
-  const pattern = makePattern(ctx, MOTIFS[floor], s)
+  const pattern = makePattern(ctx, motif, s)
   if (!pattern) return ''
   ctx.fillStyle = pattern
   ctx.fillRect(0, 0, cells * s, cells * s)
   url = `url(${canvas.toDataURL()})`
-  swatches.set(floor, url)
+  swatches.set(motif, url)
   return url
 }

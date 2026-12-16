@@ -1,0 +1,10 @@
+.fence-sample {
+  width: 26px;
+  height: 26px;
+}
+
+.building-tile > .fence-sample {
+  display: block;
+  width: 48px;
+  height: 100%;
+}

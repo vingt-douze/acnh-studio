@@ -20,11 +20,12 @@ import peachUrl from '@/tools/island/assets/trees/fruit/peach.svg'
 import pearUrl from '@/tools/island/assets/trees/fruit/pear.svg'
 import hardwoodUrl from '@/tools/island/assets/trees/hardwood.svg'
 import palmUrl from '@/tools/island/assets/trees/palm.svg'
+import rockUrl from '@/tools/island/assets/trees/rock.svg'
 import weedsUrl from '@/tools/island/assets/trees/weeds.svg'
 import type { Crop, FlowerColor, Fruit, TreeType, TreeVariety } from '@/tools/island/terrain/trees'
 
 // Trees 3.6 cells wide, crowns 2.4 to 3.2 cells.
-// The bush 1.4 cells wide, the weeds, crops and flowers 1.2.
+// The bush 1.4 cells wide, the weeds, crops, flowers and the rock 1.2.
 const TREE_ART: Record<Exclude<TreeType, 'fruit' | 'flowers' | 'crops'>, string> = {
   hardwood: hardwoodUrl,
   cedar: cedarUrl,
@@ -32,6 +33,7 @@ const TREE_ART: Record<Exclude<TreeType, 'fruit' | 'flowers' | 'crops'>, string>
   bamboo: bambooUrl,
   bush: bushUrl,
   weeds: weedsUrl,
+  rock: rockUrl,
 }
 const FRUIT_ART: Record<Fruit, string> = {
   apple: appleUrl,
@@ -78,6 +80,7 @@ const ART_SIZE: Record<TreeType, ArtSize> = {
   weeds: PLANT_SIZE,
   crops: PLANT_SIZE,
   flowers: PLANT_SIZE,
+  rock: { width: 1.2, height: 1.04, foot: 45 / 52, footInCell: 0.85 },
 }
 // Drawn while the SVG loads.
 const TREE_COLORS: Record<TreeType, string> = {
@@ -90,6 +93,7 @@ const TREE_COLORS: Record<TreeType, string> = {
   weeds: '#6fa84d',
   crops: '#7a4e2c',
   flowers: '#f29ac0',
+  rock: '#a3a6ad',
 }
 
 const images = new Map<string, HTMLImageElement>()

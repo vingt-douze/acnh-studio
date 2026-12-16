@@ -54,7 +54,7 @@ export function placedAt(grid: Grid, hit: InfraHit): PlacedInfra | undefined {
 }
 
 // Cells taken by the buildings, the trees and the space around them (not for a bush, not in Pro mode), the
-// bridges and the inclines, except the one being moved.
+// fences, the bridges and the inclines, except the one being moved.
 function takenCells(grid: Grid, skip: InfraHit | undefined, free: boolean): Uint8Array {
   const taken = new Uint8Array(grid.width * grid.height)
   const mark = (x: number, y: number) => {
@@ -71,6 +71,7 @@ function takenCells(grid: Grid, skip: InfraHit | undefined, free: boolean): Uint
     const r = !free && needsSpace(t) ? 1 : 0
     for (let y = t.y - r; y <= t.y + r; y++) for (let x = t.x - r; x <= t.x + r; x++) mark(x, y)
   }
+  for (const f of grid.fences) mark(f.x, f.y)
   grid.bridges.forEach((b, i) => {
     if (skip?.kind !== 'bridge' || skip.index !== i) for (const { x, y } of bridgeCells(b)) mark(x, y)
   })

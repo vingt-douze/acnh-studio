@@ -262,7 +262,7 @@ function onTree(grid: Grid, { type, x, y }: Building, free: boolean): boolean {
 }
 
 export type BuildingRefusal =
-  | 'limit' | 'outside' | 'tooClose' | 'overlap' | 'onInfrastructure' | 'tree' | 'offIsland' | 'mixedGround' | 'water' | 'notFlat'
+  | 'limit' | 'outside' | 'tooClose' | 'overlap' | 'onInfrastructure' | 'tree' | 'fence' | 'offIsland' | 'mixedGround' | 'water' | 'notFlat'
   | 'blockedFront' | 'wetSand' | 'beachSlope'
 
 type Ground = 'island' | 'beach' | 'both'
@@ -303,6 +303,7 @@ export function buildingRefusal(grid: Grid, type: BuildingType, x: number, y: nu
   if (grid.buildings.some((b, i) => i !== skip && tooClose(at, b, free ? 0 : 1))) return free ? 'overlap' : 'tooClose'
   if (onInfrastructure(grid, at)) return 'onInfrastructure'
   if (onTree(grid, at, free)) return 'tree'
+  if (grid.fences.some((f) => footprintParts(type).some((p) => f.x >= x + p.x && f.x < x + p.x + p.width && f.y >= y + p.y && f.y < y + p.y + p.height))) return 'fence'
   if (offshore) return undefined
   const parts = footprintParts(type)
   const first = (y + parts[0].y) * grid.width + x + parts[0].x

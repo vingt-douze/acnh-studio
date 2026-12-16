@@ -3,6 +3,7 @@ import { fixInvalidShore, fixShoreEdges } from '@/tools/island/terrain/coast'
 import { COAST_SLOTS, type CoastSlot } from '@/tools/island/terrain/coastCatalog'
 import { guidePiece, seaGrid } from '@/tools/island/terrain/coastGuide'
 import { type CoastPiece, isValidPiece } from '@/tools/island/terrain/coastPieces'
+import { type Fence, isFenceAxis, isFenceMaterial } from '@/tools/island/terrain/fences'
 import { Cover, type Grid, GRID_HEIGHT, GRID_WIDTH, within } from '@/tools/island/terrain/grid'
 import { fixInvalidFloors } from '@/tools/island/terrain/floor'
 import { type Mouth, fixMouths, isMouthSide, isValidMouthAcre, mouthVariantSide } from '@/tools/island/terrain/mouths'
@@ -18,6 +19,7 @@ import {
   INCLINE_TYPES,
   type Incline,
 } from '@/tools/island/terrain/infrastructure'
+import { type IslandText, cleanText, isTextSize, textPosition } from '@/tools/island/terrain/texts'
 import { type Tree, isCrop, isFlowerColor, isFruit, isTreeType } from '@/tools/island/terrain/trees'
 import { getItem, listKeys, setItem, updateIslandFile } from './store'
 import { announceIslandChange } from './islandChanges'
@@ -39,6 +41,10 @@ export type IslandFile = {
   bridges: unknown[]
   inclines: unknown[]
   trees: unknown[]
+  // Missing in the saves made before the fences.
+  fences?: unknown[]
+  // Missing in the saves made before the texts.
+  texts?: unknown[]
   mouths: unknown[]
   coastPieces: unknown[]
   coastGuide?: unknown
@@ -151,6 +157,8 @@ export function parseIsland(file: IslandFile): Grid {
     bridges: file.bridges.filter(isBridge),
     inclines: file.inclines.filter(isIncline),
     trees: file.trees.filter(isTree),
+    fences: Array.isArray(file.fences) ? loadFences(file.fences) : [],
+    texts: Array.isArray(file.texts) ? loadTexts(file.texts) : [],
     mouths: [],
     coastPieces: [],
   }
@@ -205,6 +213,29 @@ function isTree(value: unknown): value is Tree {
     (t.color === undefined || isFlowerColor(t.color)) &&
     (t.crop === undefined || isCrop(t.crop))
   )
+}
+
+function loadFences(values: unknown[]): Fence[] {
+  const fences: Fence[] = []
+  for (const value of values) {
+    const f = value as Fence
+    if (!isFenceMaterial(f?.material) || !isFenceAxis(f.axis) || !Number.isInteger(f.x) || !Number.isInteger(f.y)) continue
+    if (f.x < 0 || f.y < 0 || f.x >= GRID_WIDTH || f.y >= GRID_HEIGHT || fences.some((o) => o.x === f.x && o.y === f.y)) continue
+    fences.push({ x: f.x, y: f.y, axis: f.axis, material: f.material })
+  }
+  return fences
+}
+
+function loadTexts(values: unknown[]): IslandText[] {
+  const texts: IslandText[] = []
+  for (const value of values) {
+    const t = value as IslandText
+    const text = typeof t?.text === 'string' ? cleanText(t.text) : ''
+    if (!text || !Number.isFinite(t.x) || !Number.isFinite(t.y) || !isTextSize(t.size)) continue
+    const [x, y] = textPosition(GRID_WIDTH, GRID_HEIGHT, t.x, t.y)
+    texts.push({ x, y, text, size: t.size })
+  }
+  return texts
 }
 
 function loadMouths(grid: Grid, values: unknown[]): Mouth[] {
@@ -278,6 +309,8 @@ export function islandFile(grid: Grid, info?: IslandInfo): IslandFile {
     bridges: grid.bridges,
     inclines: grid.inclines,
     trees: grid.trees,
+    fences: grid.fences,
+    texts: grid.texts,
     mouths: grid.mouths,
     coastPieces: grid.coastPieces,
     coastGuide: grid.coastGuide,

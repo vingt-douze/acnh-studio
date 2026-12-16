@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeysWithoutVariables } from 'i18next'
-import treesIcon from '@/tools/island/assets/icons/trees.svg'
+import objectsIcon from '@/tools/island/assets/icons/objects.svg'
 import buildingsIcon from '@/tools/island/assets/icons/buildings.svg'
 import bridgesIcon from '@/tools/island/assets/icons/bridges.svg'
 import remodileIcon from '@/tools/island/assets/icons/remodile.svg'
@@ -22,7 +22,7 @@ const TABS: {
   { id: 'floor', label: 'tabs.floor', icon: floorsIcon, category: 'floor', shortcut: 'F' },
   { id: 'buildings', label: 'tabs.buildings', icon: buildingsIcon, category: 'buildings' },
   { id: 'infrastructure', label: 'tabs.infrastructure', icon: bridgesIcon, category: 'infrastructure', shortcut: 'I' },
-  { id: 'trees', label: 'tabs.trees', icon: treesIcon, category: 'trees' },
+  { id: 'trees', label: 'tabs.trees', icon: objectsIcon, category: 'trees' },
 ]
 
 type Props = {

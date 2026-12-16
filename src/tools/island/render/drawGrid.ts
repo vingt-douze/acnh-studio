@@ -5,6 +5,10 @@ import { BRIDGE_TYPES, type Bridge, INCLINE_TYPES, type Incline, type InfraShape
 import { drawBridgeArt, drawMapBridge } from './bridgeArt'
 import { drawInclineArt, drawMapIncline } from './inclineArt'
 import { drawTree } from './treeArt'
+import { drawFenceRow, drawFences } from './drawFences'
+import type { Fence } from '@/tools/island/terrain/fences'
+import { textBox } from './drawTexts'
+import type { IslandText } from '@/tools/island/terrain/texts'
 import { type Tree, type TreeType, type TreeVariety, isTreeType } from '@/tools/island/terrain/trees'
 import { CORNER_OFFSET } from '@/tools/island/terrain/rules'
 import { foamCover, SandKind, sandKinds, slopeCover, wetCover } from '@/tools/island/terrain/coast'
@@ -281,12 +285,23 @@ export function drawGrid(
   }
   ctx.globalAlpha = 1
   drawInfrastructure(ctx, grid, s, mode)
-  // From north to south: a drawing that overflows upwards goes in front of the building or tree above it.
-  // The game map shows no tree.
-  const placed = [...grid.buildings, ...(mode === 'map' ? [] : grid.trees)]
-  const bottom = (item: Building | Tree) => item.y + (isTreeType(item.type) ? 1 : BUILDING_TYPES[item.type].height)
+  // The game map shows no fence and no tree.
+  const fences = mode === 'map' ? [] : grid.fences
+  drawFences(ctx, grid, s, fences)
+  // From north to south: a drawing that overflows upwards goes in front of the building, tree or fence above it.
+  // A row of fences comes before the trees of its row.
+  const rows = new Map<number, Fence[]>()
+  for (const f of fences) {
+    if (rows.has(f.y)) rows.get(f.y)?.push(f)
+    else rows.set(f.y, [f])
+  }
+  const placed: (Building | Tree | Fence[])[] = [...rows.values(), ...grid.buildings, ...(mode === 'map' ? [] : grid.trees)]
+  const bottom = (item: Building | Tree | Fence[]) =>
+    Array.isArray(item) ? item[0].y + 1 : item.y + (isTreeType(item.type) ? 1 : BUILDING_TYPES[item.type].height)
+  // A stable sort keeps the fence rows first on a tie.
   for (const item of placed.sort((a, b) => bottom(a) - bottom(b))) {
-    if (isTreeType(item.type)) drawTree(ctx, item.type, item.x, item.y, s, 1, item as Tree)
+    if (Array.isArray(item)) drawFenceRow(ctx, grid, s, item)
+    else if (isTreeType(item.type)) drawTree(ctx, item.type, item.x, item.y, s, 1, item as Tree)
     else drawBuilding(ctx, item.type, item.x, item.y, s, 1, margins, mode)
   }
 
@@ -561,9 +576,32 @@ export function drawTreePreview(
   strokePreviewOutline(ctx)
 }
 
-// Outlines the trunk cell only: the rules use that cell, not the crown.
+export function drawFencePreview(ctx: CanvasRenderingContext2D, grid: Grid, fence: Fence, s: number, allowed: boolean): void {
+  ctx.save()
+  if (allowed) {
+    ctx.globalAlpha = PREVIEW_OPACITY
+    const shown = { ...grid, fences: [...grid.fences, fence] }
+    drawFences(ctx, shown, s, [fence])
+    drawFenceRow(ctx, shown, s, [fence])
+  } else {
+    ctx.globalAlpha = REFUSED_OPACITY
+    ctx.fillStyle = BUILDING_REFUSED_FILL
+    ctx.fillRect(fence.x * s, fence.y * s, s, s)
+  }
+  ctx.restore()
+  ctx.beginPath()
+  ctx.rect(fence.x * s, fence.y * s, s, s)
+  strokePreviewOutline(ctx)
+}
+
+// Outlines the trunk cell only: the rules use that cell, not the crown. Also for a fence.
 export function drawTreeHighlight(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, selected: boolean): void {
   strokeHighlight(ctx, x, y, 1, 1, s, selected)
+}
+
+export function drawTextHighlight(ctx: CanvasRenderingContext2D, t: IslandText, s: number, selected: boolean): void {
+  const { x, y, width, height } = textBox(t)
+  strokeHighlight(ctx, x, y, width, height, s, selected)
 }
 
 export function drawMouthHighlight(ctx: CanvasRenderingContext2D, grid: Grid, mouth: Mouth, s: number, selected: boolean): void {

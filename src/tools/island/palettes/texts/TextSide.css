@@ -1,0 +1,14 @@
+.text-sample {
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cream);
+  -webkit-text-stroke: 0.24em #4e3b2a;
+  paint-order: stroke fill;
+}
+
+.text-tile {
+  display: grid;
+  place-items: center;
+  border-width: 0;
+  font-size: 22px;
+}

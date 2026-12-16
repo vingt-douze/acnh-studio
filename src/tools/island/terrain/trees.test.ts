@@ -470,3 +470,14 @@ describe('Pro mode', () => {
     expect(treeRefusal(grid, 'palm', 3, 18, -1, true)).toBe('offIsland')
   })
 })
+
+describe('the rock', () => {
+  it('stops at 6 per island, outside Pro mode', () => {
+    const grid = islandGrid()
+    for (let x = 0; x < 6; x++) expect(placeTree(grid, 'rock', x * 2, 2)).toBeUndefined()
+    expect(treeRefusal(grid, 'rock', 2, 6)).toBe('limit')
+    expect(treeRefusal(grid, 'rock', 1, 6, 0)).toBeUndefined()
+    expect(treeRefusal(grid, 'bush', 2, 6)).toBeUndefined()
+    expect(treeRefusal(grid, 'rock', 2, 6, -1, true)).toBeUndefined()
+  })
+})

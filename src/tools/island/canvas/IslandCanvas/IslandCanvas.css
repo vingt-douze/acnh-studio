@@ -29,3 +29,29 @@
 .island-canvas.grabbing {
   cursor: grabbing;
 }
+
+.island-canvas.text {
+  cursor: text;
+}
+
+.text-editor {
+  position: fixed;
+  translate: -50% -50%;
+  min-width: 2em;
+  field-sizing: content;
+  height: 1.3em;
+  padding: 0 0.2em;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  /* Same letters as the map: see drawTexts.ts. */
+  color: var(--cream);
+  -webkit-text-stroke: 0.24em #4e3b2a;
+  paint-order: stroke fill;
+  caret-color: var(--cream);
+  background: none;
+  border: none;
+  border-radius: 0.3em;
+  outline: 2px dashed rgb(255 250 228 / 0.8);
+}

@@ -1,7 +1,6 @@
 import type { Brush } from './brush'
 import { SandKind, sandKindAt } from './coast'
 import { type Corner, type Grid, Cover, Floor, Shape, Water, inBounds } from './grid'
-import { inclineCells } from './infrastructure'
 import { treeMask } from './trees'
 import { CORNER_OFFSET, OPPOSITE_CORNER } from './rules'
 
@@ -97,24 +96,16 @@ function removeFloor(cell: FloorCell, corner: Corner | null): FloorCell {
   return cell.shape === Shape.Full || cell.shape === kept ? { floor: cell.floor, shape: kept } : NO_FLOOR
 }
 
-function inclineTaken(grid: Grid): Set<number> {
-  const taken = new Set<number>()
-  for (const incline of grid.inclines) for (const [x, y] of inclineCells(incline)) taken.add(y * grid.width + x)
-  return taken
-}
-
 export function stampFloor(grid: Grid, cx: number, cy: number, brush: Brush, floor: Floor): void {
   const created: number[] = []
-  const inclines = floor === Floor.None ? undefined : inclineTaken(grid)
   const trees = treeMask(grid, 0)
   for (const { dx, dy, corner } of brush.cells) {
     const x = cx + dx
     const y = cy + dy
     if (!inBounds(grid, x, y)) continue
     const i = y * grid.width + x
-    // A path goes under the land ends of a bridge (tested in the game), not on an incline, but the eraser
-    // may clear one laid before it. A palm keeps its sand path.
-    if (!canHoldFloor(grid, i, floor === Floor.None ? grid.floors[i] as Floor : floor) || inclines?.has(i) || trees?.[i]) continue
+    // A path goes under the land ends of a bridge and on an incline (tested in the game). A palm keeps its sand path.
+    if (!canHoldFloor(grid, i, floor === Floor.None ? grid.floors[i] as Floor : floor) || trees?.[i]) continue
     const before: FloorCell = { floor: grid.floors[i] as Floor, shape: grid.floorShapes[i] as Shape }
     const after = floor === Floor.None ? removeFloor(before, corner) : addFloor(before, floor, corner)
     setFloor(grid, i, after)

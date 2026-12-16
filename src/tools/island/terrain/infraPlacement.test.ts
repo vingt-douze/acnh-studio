@@ -283,12 +283,16 @@ describe('placed infrastructure', () => {
     expect(grid.water[4 * SIZE + 5]).toBe(Water.Full)
   })
 
-  // Tested in the game, like the land ends of a bridge.
-  it('takes a path', () => {
+  it('takes no path, unlike the land ends of a bridge', () => {
     const grid = cliffGrid()
+    stampFloor(grid, 5, 7, BRUSHES['1x1'], Floor.Stone)
     placeIncline(grid, incline(5))
     stampFloor(grid, 6, 7, BRUSHES['1x1'], Floor.Stone)
-    expect(grid.floors[7 * SIZE + 6]).toBe(Floor.Stone)
+    expect(grid.floors[7 * SIZE + 6]).toBe(Floor.None)
+    stampFloor(grid, 5, 7, BRUSHES['1x1'], Floor.None)
+    expect(grid.floors[7 * SIZE + 5]).toBe(Floor.None)
+    stampFloor(grid, 5, 9, BRUSHES['1x1'], Floor.Stone)
+    expect(grid.floors[9 * SIZE + 5]).toBe(Floor.Stone)
     const river = riverGrid()
     placeBridge(river, bridge(3))
     stampFloor(river, 6, 7, BRUSHES['1x1'], Floor.Stone)
